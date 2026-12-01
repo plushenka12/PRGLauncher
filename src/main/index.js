@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, screen, safeStorage, dialog, session, net } = require('electron')
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, screen, safeStorage, dialog, session, net, powerMonitor } = require('electron')
 const { autoUpdater } = require('electron-updater')
 const path = require('path')
 const os = require('os')
@@ -1752,7 +1752,6 @@ ipcMain.on('mini:pause', (event) => {
 
 handleFromMain('app:quit', () => {
   miniBar?.destroy()
-  mainWindow?.destroy()
   app.quit()
 })
 
@@ -1824,7 +1823,8 @@ function updateTrayMenu() {
       ? { label: 'Monitor → PC', click: () => switchMonitor(false) }
       : { label: 'Monitor → Switch (HDMI)', click: () => switchMonitor(true) }] : []),
     { type: 'separator' },
-    { label: 'Quit', click: () => { mainWindow?.destroy(); app.quit() } },
+    // Closing the window normally lets it finish the running session.
+    { label: 'Quit', click: () => app.quit() },
   ]))
 }
 
@@ -1888,6 +1888,18 @@ app.whenReady().then(async () => {
   })
 
   checkForUpdatesAfterLaunch()
+})
+
+// How long the PC slept, so the launcher does not count it as play time.
+let suspendedAt = 0
+app.whenReady().then(() => {
+  powerMonitor.on('suspend', () => { suspendedAt = suspendedAt || Date.now() })
+  powerMonitor.on('resume', () => {
+    if (!suspendedAt) return
+    const span = { from: suspendedAt, to: Date.now() }
+    suspendedAt = 0
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('power:slept', span)
+  })
 })
 
 app.on('before-quit', () => {

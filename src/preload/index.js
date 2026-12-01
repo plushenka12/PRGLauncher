@@ -94,6 +94,7 @@ contextBridge.exposeInMainWorld('launcher', {
   updateJumpList: (payload) => ipcRenderer.invoke('jumplist:update', payload),
   takeJumpLaunch: () => ipcRenderer.invoke('jumplist:takePending'),
   onJumpLaunch: (callback) => ipcRenderer.on('jumplist:launch', (_, gameId) => callback(gameId)),
+  onSlept: (callback) => ipcRenderer.on('power:slept', (_, span) => callback(span)),
   onMiniQuiet:  (callback) => ipcRenderer.on('mini:quiet', (_, quiet) => callback(Boolean(quiet))),
 
   // Platform

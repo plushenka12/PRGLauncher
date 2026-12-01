@@ -6,9 +6,12 @@ const FB_DOC_ID = 'gamevault-data';
 document.documentElement.dataset.theme=localStorage.getItem('gv-theme')||'neon';
 
 let games = [];
-let activeGameId = localStorage.getItem('gv-active') || null;
-let activeStart = localStorage.getItem('gv-start') ? parseInt(localStorage.getItem('gv-start')) : null;
-let activeSource = localStorage.getItem('gv-active-source') || 'manual';
+let activeGameId = null;
+let activeStart = null;
+let activeSource = 'manual';
+// Time the PC was asleep during the running session.
+let activePaused = 0, activeBeat = 0;
+const timerBase = () => activeStart + activePaused;
 let timerInterval = null;
 let steamSetupGameId = null;
 let steamSetupInterval = null;
@@ -45,7 +48,7 @@ const libraryGrid=createLibraryGrid({
   signature:gameCardSignature,
   prepareCard:card=>translateDom(card),
   createCard:game=>uiTools.createGameCard(game,{
-    activeGameId,activeStart,coverEl,createStatusButton,fmtTime,platformIcons:PLATFORM_ICONS,
+    activeGameId,activeStart:timerBase(),coverEl,createStatusButton,fmtTime,platformIcons:PLATFORM_ICONS,
     sessionCountText,translate:t,isGuest:()=>Boolean(guestBlock()),stopTimer,launchAndTrack,openDetail
   })
 });
@@ -156,6 +159,7 @@ UI_COPY.push(['Міні-таб','Mini-tab'],['Показувати міні-та
 UI_COPY.push(['Монітор → ПК','Monitor → PC'],['Монітор → Switch','Monitor → Switch'],['ПК','PC'],['Налаштувати Switch на моніторі','Set up the Switch on the monitor'],['Монітор ще перемикається…','The monitor is still switching…'],['Switch на моніторі','Switch on the monitor'],['Switch підключено прямо в HDMI монітора, а лаунчер перемикає вхід монітора по DDC/CI. Одна кнопка працює в обидва боки: на Switch і назад на ПК. Вона є в заголовку лаунчера (Switch / ПК), у міні-табі (🎮), у списку переходів («Switch на моніторі»), у режимі геймпада (X) і в меню трею. Звук іде з динаміків або гнізда для навушників монітора. У меню монітора має бути увімкнено DDC/CI.','The Switch is plugged straight into the monitor’s HDMI, and the launcher switches the monitor’s input over DDC/CI. One button works both ways: to the Switch and back to the PC. It is in the launcher’s header (Switch / PC), in the mini-tab (🎮), in the jump list (“Switch on the monitor”), in gamepad mode (X) and in the tray menu. Sound comes from the monitor’s speakers or headphone jack. DDC/CI must be on in the monitor’s menu.']);
 UI_COPY.push(['Вхід Switch','Switch input'],['Перемкнути на Switch','Switch to the console'],['Повернути на ПК','Back to the PC'],['Перевірити монітори','Check monitors'],['Перевіряю монітори…','Checking monitors…'],['Жоден монітор не відповідає по DDC/CI. Увімкни DDC/CI у меню монітора й натисни «Перевірити монітори».','No monitor answers over DDC/CI. Turn DDC/CI on in the monitor’s menu and press “Check monitors”.'],['Не вдалося прочитати монітори.','Could not read the monitors.'],['без DDC/CI','no DDC/CI'],['зараз','now'],['Перемикаю монітор…','Switching the monitor…'],['Монітор перемкнено:','Monitor switched:'],['Монітор не прийняв команду. Перевір DDC/CI і вибраний вхід.','The monitor refused the command. Check DDC/CI and the chosen input.'],['Вибраний монітор не знайдено — натисни «Перевірити монітори».','The chosen monitor is not found — press “Check monitors”.'],['Невідомо, на якому вході ПК: спершу перемкни на Switch із лаунчера.','The PC’s input is not known yet: switch to the console from the launcher first.'],['Спершу вибери монітор.','Choose a monitor first.'],['Не вдалося перемкнути монітор.','Could not switch the monitor.']);
 UI_COPY.push(['Випадкова гра з беклогу','Random backlog game'],['🎲 З беклогу','🎲 From backlog'],['Відкрити гру','Open game'],['🎲 Ще раз','🎲 Again'],['Беклог порожній','The backlog is empty'],['У беклозі немає ігор за цими фільтрами','No backlog games match these filters'],['Ігор у беклозі:','Games in the backlog:'],['Ігор у беклозі за фільтрами:','Backlog games matching the filters:'],['награно','played']);
+UI_COPY.push(['Сховище лаунчера на цьому ПК переповнене. Зміни збережено в хмарі, але не локально — зроби резервну копію в налаштуваннях.','The launcher storage on this PC is full. Changes are saved to the cloud but not locally — make a backup in Settings.']);
 const UK_TEXT=new Map(UI_COPY.map(([uk,en])=>[en,uk]));
 const EN_TEXT=new Map(UI_COPY.map(([uk,en])=>[uk,en]));
 let currentLanguage=localStorage.getItem('gv-language')==='en'?'en':'uk';
@@ -188,7 +192,7 @@ const syncBaseKey=()=>profileStorageKey('gv-sync-base-v1');
 const loadSyncBase=()=>{const base=profileStorage.readJSON('gv-sync-base-v1',null);return Array.isArray(base)?base:null;};
 const storeSyncBase=sourceGames=>{if(!currentUser)return false;try{localStorage.setItem(syncBaseKey(),JSON.stringify(sourceGames));return true;}catch(error){console.warn('[Sync] Could not retain acknowledged library baseline',error);return false;}};
 const hasPendingLibrarySync=()=>Boolean(currentUser&&localStorage.getItem(syncPendingKey())==='1');
-const markPendingLibrarySync=()=>{if(currentUser)localStorage.setItem(syncPendingKey(),'1');};
+const markPendingLibrarySync=()=>{if(currentUser)try{localStorage.setItem(syncPendingKey(),'1');}catch(error){console.warn('[Sync] Could not mark pending changes',error);}};
 const clearPendingLibrarySync=()=>{if(currentUser)localStorage.removeItem(syncPendingKey());};
 function queueLibrarySync(){
   libraryEditRevision++;
@@ -198,7 +202,17 @@ function queueLibrarySync(){
   clearTimeout(syncDebounceTimer);
   syncDebounceTimer=setTimeout(()=>{syncDebounceTimer=null;pushToFb().catch(error=>console.warn('[Sync] Debounced publish failed',error));},350);
 }
-const save = (options={}) => {skipMergeOnce=false;games=schema.migrateGames(games);games.forEach(game=>{if(game.status==='Sessions')game.status='QuickPlay';if(typeof ensureGameSources==='function')ensureGameSources(game);(game.sessions||[]).forEach(session=>{if(!session.source)session.source=game.steamAppId?'steam':game.nintendoTitleId?'nintendo-sync':'manual';});});localStorage.setItem(profileStorageKey('gv-games'), JSON.stringify(games));const undo=document.getElementById('undo-merge-btn');if(undo)undo.disabled=!localStorage.getItem(profileStorageKey('gv-last-merge-backup'));window.launcher?.trackSteamApps?.(games.map(g=>g.steamAppId).filter(Boolean));if(options.publish!==false)queueLibrarySync();};
+// A full browser store must not stop the rest of a save: the change stays in
+// memory and still goes to the cloud.
+let storageFullWarned=false;
+function storeLocalLibrary(){
+  try{localStorage.setItem(profileStorageKey('gv-games'),JSON.stringify(games));storageFullWarned=false;}
+  catch(error){
+    console.error('[Storage] The library could not be stored on this PC',error);
+    if(!storageFullWarned){storageFullWarned=true;setTimeout(()=>alert(t('Сховище лаунчера на цьому ПК переповнене. Зміни збережено в хмарі, але не локально — зроби резервну копію в налаштуваннях.')),0);}
+  }
+}
+const save = (options={}) => {skipMergeOnce=false;games=schema.migrateGames(games);games.forEach(game=>{if(game.status==='Sessions')game.status='QuickPlay';if(typeof ensureGameSources==='function')ensureGameSources(game);(game.sessions||[]).forEach(session=>{if(!session.source)session.source=game.steamAppId?'steam':game.nintendoTitleId?'nintendo-sync':'manual';});});storeLocalLibrary();const undo=document.getElementById('undo-merge-btn');if(undo)undo.disabled=!localStorage.getItem(profileStorageKey('gv-last-merge-backup'));window.launcher?.trackSteamApps?.(games.map(g=>g.steamAppId).filter(Boolean));if(options.publish!==false)queueLibrarySync();};
 // The guest site on the owner's server.
 const PRG_SITE_HOST='prg.145-241-163-181.sslip.io';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -304,7 +318,7 @@ function initFb(cfg) {
       if(currentUser?.uid!==user?.uid)return;
       nintendoProfileReady=Boolean(user&&status);
       if(status?.connected){setNintendoSyncStatus('Nintendo Account авторизовано',true);nintendoConnectBtn.textContent='Завантажити play activity';nintendoConnectBtn.dataset.checking='2';startNintendoAutoSync();}
-      updateProfileUI();if(user){await startUserSync(user);if(currentUser?.uid===user.uid){importN3dsPending();runPendingJumpLaunch();requestCoverThumbs();loadSteamArt().then(found=>{if(!found)return;renderGrid();if(detailId&&!document.getElementById('detail-modal').classList.contains('hidden'))openDetail(detailId);});}}else{setSyncBadge('off');showLogin();if(deniedAccountLogin){showAuthError(t('Цей PRG Account не має доступу до лаунчера.'));deniedAccountLogin=false;}}
+      updateProfileUI();if(user){await startUserSync(user);if(currentUser?.uid===user.uid){recoverInterruptedSessions();importN3dsPending();runPendingJumpLaunch();requestCoverThumbs();loadSteamArt().then(found=>{if(!found)return;renderGrid();if(detailId&&!document.getElementById('detail-modal').classList.contains('hidden'))openDetail(detailId);});}}else{setSyncBadge('off');showLogin();if(deniedAccountLogin){showAuthError(t('Цей PRG Account не має доступу до лаунчера.'));deniedAccountLogin=false;}}
     });
   } catch(e){setSyncBadge('err');}
 }
@@ -312,16 +326,25 @@ function userLibraryRef(){return currentUser?window._fbImports.doc(fbDb,'users',
 function legacyGamesRef(user=currentUser){return window._fbImports.collection(fbDb,'users',user.uid,'games');}
 function userGamesRef(user=currentUser){return window._fbImports.collection(fbDb,'users',user.uid,'game-records');}
 function userSessionsRef(user=currentUser){return window._fbImports.collection(fbDb,'users',user.uid,'session-records');}
-async function readDocumentLibrary(user=currentUser,orderIds=[],withCount=false){
+const documentCache=window.createDocumentCache();
+async function readDocumentLibrary(user=currentUser,orderIds=[],withCount=false,incremental=false){
   const finishPerf=perfMetrics.start('cloudLibraryRead');
-  const [gameSnapshot,sessionSnapshot]=await Promise.all([
-    window._fbImports.getDocsFromServer(userGamesRef(user)),window._fbImports.getDocsFromServer(userSessionsRef(user))]);
-  const count=gameSnapshot.docs.filter(item=>item.data()?.generation===documentGeneration).length;
-  const sessionCount=sessionSnapshot.docs.filter(item=>item.data()?.generation===documentGeneration).length;
-  if(count<documentExpectedCount||sessionCount<sessionExpectedCount)throw new Error('Cloud game or session documents are incomplete.');
-  const remoteGames=schema.migrateGames(sessionTools.gamesFromDocuments(gameSnapshot.docs,sessionSnapshot.docs,documentGeneration,orderIds));
-  finishPerf(count+sessionCount);
-  return withCount?{games:remoteGames,count,sessionCount}:remoteGames;
+  const {getDocsFromServer,query,where}=window._fbImports;
+  const refs=[userGamesRef(user),userSessionsRef(user)];
+  const fetchDocs=sources=>Promise.all(sources.map(source=>getDocsFromServer(source))).then(list=>list.map(snapshot=>snapshot.docs));
+  const {result,read}=await documentCache.read({
+    key:`${user.uid}:${documentGeneration}`,full:!incremental,
+    fetchAll:()=>fetchDocs(refs),
+    fetchSince:query&&where?since=>fetchDocs(refs.map(ref=>query(ref,where('ts','>=',since)))):null,
+    check:(gameDocs,sessionDocs)=>{
+      const current=docs=>docs.filter(item=>item.data()?.generation===documentGeneration).length;
+      const count=current(gameDocs),sessionCount=current(sessionDocs);
+      if(count<documentExpectedCount||sessionCount<sessionExpectedCount)throw new Error('Cloud game or session documents are incomplete.');
+      return {games:schema.migrateGames(sessionTools.gamesFromDocuments(gameDocs,sessionDocs,documentGeneration,orderIds)),count,sessionCount};
+    },
+  });
+  finishPerf(read);
+  return withCount?result:result.games;
 }
 async function ensureDocumentLibrary(user,root,sourceGames){
   const {runTransaction,doc,writeBatch}=window._fbImports;
@@ -476,7 +499,7 @@ async function startUserSync(user){
     documentOrderIds=Array.isArray(root.orderIds)?root.orderIds:[];
     documentExpectedCount=Math.max(documentExpectedCount,Number(root.documentCount||0));
     sessionExpectedCount=Math.max(sessionExpectedCount,Number(root.sessionDocumentCount||0));
-    readDocumentLibrary(user,documentOrderIds).then(remoteGames=>{
+    readDocumentLibrary(user,documentOrderIds,false,true).then(remoteGames=>{
       if(refresh!==remoteRefresh||currentUser?.uid!==user.uid||syncState.snapshot().writing)return;
       const remoteTs=Number(root.ts||0);
        if(syncConflictRemote){if(!syncTools.sameValue(syncConflictRemote.games,remoteGames))openSyncConflict(remoteGames,remoteTs);return;}
@@ -524,7 +547,7 @@ async function pushToFb(forceLocalAgainst=null,forcedLocalGames=null,chosenRevis
     }
     await sessionTools.commitChanges({runTransaction,db:fbDb,doc,uid:user.uid,
       generation:documentGeneration,baseGames:forceLocalAgainst||baseGames,localGames});
-    const remote=await readDocumentLibrary(user,documentOrderIds,true);
+    const remote=await readDocumentLibrary(user,documentOrderIds,true,true);
     const mergedGames=remote.games;
     documentExpectedCount=Math.max(documentExpectedCount,remote.count);
     sessionExpectedCount=Math.max(sessionExpectedCount,remote.sessionCount);
@@ -657,12 +680,60 @@ function showSearchResults(data){
 function showCoverPreview(url){const img=document.getElementById('cover-preview'),cl=document.getElementById('cover-clear');if(url){img.src=url;img.classList.add('show');cl.style.display='inline';}else{img.src='';img.classList.remove('show');cl.style.display='none';}}
 
 // TIMER
+// INTERRUPTED SESSIONS: the running session leaves a mark every few seconds.
+// If the launcher is killed (power loss, crash, Windows shutdown), the next
+// start turns the last mark into a finished session, for the same account.
+const SESSION_KEYS=['gv-active','gv-start','gv-active-source','gv-active-uid','gv-beat','gv-paused'];
+const INTERRUPTED_KEY='gv-interrupted-v1';
+function loadInterruptedSessions(){try{const list=JSON.parse(localStorage.getItem(INTERRUPTED_KEY)||'[]');return Array.isArray(list)?list:[];}catch{return [];}}
+function beatSession(force=false){
+  const now=Date.now();
+  if(!activeGameId||(!force&&now-activeBeat<15000))return;
+  activeBeat=now;
+  try{localStorage.setItem('gv-beat',String(now));localStorage.setItem('gv-paused',String(activePaused));}catch{}
+}
+function captureInterruptedSession(){
+  const read=key=>localStorage.getItem(key);
+  const item={gameId:read('gv-active'),start:Number(read('gv-start')),end:Number(read('gv-beat')),paused:Number(read('gv-paused'))||0,source:read('gv-active-source')==='steam'?'steam':'manual',uid:read('gv-active-uid')||''};
+  // Without a mark (an older version) the end is unknown: nothing is invented.
+  if(item.gameId&&item.uid&&item.start>0&&item.end-item.start-item.paused>=1000)try{localStorage.setItem(INTERRUPTED_KEY,JSON.stringify([...loadInterruptedSessions(),item].slice(-10)));}catch{return;}
+  SESSION_KEYS.forEach(key=>localStorage.removeItem(key));
+}
+function recoverInterruptedSessions(){
+  if(!currentUser||!games.length||syncConflictRemote)return 0;
+  const list=loadInterruptedSessions(),rest=[];
+  let added=0;
+  for(const item of list){
+    if(item?.uid!==currentUser.uid){if(item?.end>Date.now()-30*86400000)rest.push(item);continue;}
+    const game=getGame(item.gameId),dur=item.end-item.start-item.paused;
+    if(!game||!(dur>=1000)||(game.sessions||[]).some(session=>session.start===item.start))continue;
+    game.sessions=[...(game.sessions||[]),{start:item.start,end:item.end,dur,source:item.source}];
+    game.playtime=(game.playtime||0)+dur;
+    game.lastPlayed=Math.max(Number(game.lastPlayed)||0,item.end);
+    added++;
+  }
+  if(list.length)try{if(rest.length)localStorage.setItem(INTERRUPTED_KEY,JSON.stringify(rest));else localStorage.removeItem(INTERRUPTED_KEY);}catch{}
+  if(added){save();pushToFb().catch(()=>{});renderGrid();updateStats();}
+  return added;
+}
+// Sleep is not play time for a game on this PC. A timer kept by hand for a
+// console game goes on: the console does not sleep with the PC.
+function excludeSleep(from,to){
+  const game=getGame(activeGameId);
+  if(!game||!activeStart||!(to>from))return;
+  if(activeSource==='manual'&&!game.steamAppId&&!game.localExecutable&&(game.platform||'PC')!=='PC')return;
+  activePaused+=Math.max(0,to-Math.max(from,activeStart));
+  beatSession(true);
+  updateMiniBar();renderGrid();
+}
+window.launcher?.onSlept?.(({from,to})=>excludeSleep(Number(from),Number(to)));
 function startTimer(gameId,source='manual'){
   const game=getGame(gameId);if(!game)return;
   if(activeGameId&&activeGameId!==gameId)stopTimer(true);
   if(activeGameId===gameId)return;
-  activeGameId=gameId; activeStart=Date.now();activeSource=source;
-  localStorage.setItem('gv-active',activeGameId); localStorage.setItem('gv-start',String(activeStart));localStorage.setItem('gv-active-source',activeSource);
+  activeGameId=gameId; activeStart=Date.now();activeSource=source;activePaused=0;activeBeat=0;
+  try{localStorage.setItem('gv-active',activeGameId); localStorage.setItem('gv-start',String(activeStart));localStorage.setItem('gv-active-source',activeSource);localStorage.setItem('gv-active-uid',currentUser?.uid||'');}catch(error){console.warn('[Session] Could not store the running session',error);}
+  beatSession();
   const idx=games.findIndex(g=>g.id===gameId);
   if(idx>0){const[g]=games.splice(idx,1);games.unshift(g);}
   const changedStatus=game.status==='Backlog';
@@ -918,13 +989,15 @@ async function openSteamSetup(gameId){
 function stopTimer(silent){
   if(!activeGameId)return;
   clearInterval(timerInterval);
-  const elapsed=Date.now()-activeStart,game=getGame(activeGameId);
+  const start=activeStart,elapsed=Math.max(0,Date.now()-timerBase()),game=getGame(activeGameId),source=activeSource;
   window.launcher?.closeCompanions?.(activeGameId);
+  // The session is closed before anything is stored, so a failed write can
+  // never make its time count twice.
+  activeGameId=null;activeStart=null;activeSource='manual';activePaused=0;
+  SESSION_KEYS.forEach(key=>localStorage.removeItem(key));
   // A session of a minute or more gets the mini-tab's "session ended" card.
-  if(game&&elapsed>=60000){const main=game.hltb&&!game.hltb.hidden?Number(game.hltb.mainStoryMinutes):0;lastSessionSummary={id:`${game.id}:${activeStart}`,title:game.title,dur:elapsed,total:(game.playtime||0)+elapsed,hltbPct:main>0?Math.round(((game.playtime||0)+elapsed)/(main*60000)*100):null,at:Date.now()};}
-  if(game&&elapsed>1000){game.playtime=(game.playtime||0)+elapsed;if(!game.sessions)game.sessions=[];game.sessions.push({start:activeStart,end:Date.now(),dur:elapsed,source:activeSource==='steam'?'steam':'manual'});game.lastPlayed=Date.now();const _si=games.findIndex(g=>g.id===activeGameId);if(_si>0){const[_g]=games.splice(_si,1);games.unshift(_g);}save();pushToFb();}
-  activeGameId=null; activeStart=null;
-  activeSource='manual';localStorage.removeItem('gv-active'); localStorage.removeItem('gv-start');localStorage.removeItem('gv-active-source');
+  if(game&&elapsed>=60000){const main=game.hltb&&!game.hltb.hidden?Number(game.hltb.mainStoryMinutes):0;lastSessionSummary={id:`${game.id}:${start}`,title:game.title,dur:elapsed,total:(game.playtime||0)+elapsed,hltbPct:main>0?Math.round(((game.playtime||0)+elapsed)/(main*60000)*100):null,at:Date.now()};}
+  if(game&&elapsed>1000){game.playtime=(game.playtime||0)+elapsed;if(!game.sessions)game.sessions=[];game.sessions.push({start,end:Date.now(),dur:elapsed,source:source==='steam'?'steam':'manual'});game.lastPlayed=Date.now();const _si=games.findIndex(g=>g.id===game.id);if(_si>0){const[_g]=games.splice(_si,1);games.unshift(_g);}save();pushToFb();}
   if(!silent){updateSessionBar();renderGrid();updateStats();}
 }
 
@@ -978,7 +1051,8 @@ function trackSteamSession(status){
 }
 function tickTimer(){
   if(!activeGameId||!activeStart)return;
-  const elapsed=Date.now()-activeStart;
+  const elapsed=Date.now()-timerBase();
+  beatSession();
   // Update session banner timer
   const sbTimer=document.getElementById('sb-timer');
   if(sbTimer)sbTimer.textContent=fmtTime(elapsed);
@@ -1008,7 +1082,7 @@ function miniBarState(){
   const game=getGame(activeGameId);
   const style=getComputedStyle(document.documentElement);
   return {
-    active:Boolean(activeGameId),gameId:activeGameId||null,title:game?.title||'',startedAt:activeStart||0,activePlaytime:game?.playtime||0,
+    active:Boolean(activeGameId),gameId:activeGameId||null,title:game?.title||'',startedAt:activeStart?timerBase():0,activePlaytime:game?.playtime||0,
     signedIn:Boolean(currentUser),lang:currentLanguage,games:miniTabGames(),wrapped:pendingWrapped,session:lastSessionSummary,
     theme:Object.fromEntries(MINI_THEME_VARS.map(name=>[name,style.getPropertyValue(name).trim()]).filter(([,value])=>value))
   };
@@ -1557,7 +1631,7 @@ function openDetail(id){
   detailId=id;const game=getGame(id);if(!game)return;
   setDetailTab('overview');
   renderCompanions(game);
-  detailUi.renderGameDetail(game,{activeGameId,activeStart,createStatusButton,platformIcons:PLATFORM_ICONS,renderGameSources,setRatingUI,renderHltbPanel,renderGameHistory,fmtTime,fmtDate,translate:t,bannerImage:artFor(game)?.hero||game.cover});
+  detailUi.renderGameDetail(game,{activeGameId,activeStart:timerBase(),createStatusButton,platformIcons:PLATFORM_ICONS,renderGameSources,setRatingUI,renderHltbPanel,renderGameHistory,fmtTime,fmtDate,translate:t,bannerImage:artFor(game)?.hero||game.cover});
   applyDetailAccent(game);
   renderReviewEditor(game);
   renderStatusHint(game);
@@ -2507,7 +2581,7 @@ window.addEventListener('beforeunload',()=>{if(activeGameId)stopTimer(false);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&nintendoPendingNotice.length){showNintendoToast(nintendoPendingNotice);nintendoPendingNotice=[];localStorage.removeItem(profileStorageKey('gv-nintendo-pending-notice-v1'));}});
 
 // INIT
-if(activeGameId&&activeStart){clearInterval(timerInterval);timerInterval=setInterval(tickTimer,500);}
+captureInterruptedSession();
 buildFilterBar(); updateSessionBar(); updateStats(); renderGrid();
 perfMetrics.record('initialReady',performance.now(),games.length);
 

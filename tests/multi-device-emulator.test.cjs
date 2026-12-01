@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { initializeTestEnvironment } = require('@firebase/rules-unit-testing');
-const { collection, doc, getDocFromServer, getDocsFromServer, runTransaction, setDoc, writeBatch,
+const { collection, doc, getDocFromServer, getDocsFromServer, query, runTransaction, setDoc, where, writeBatch,
   disableNetwork, enableNetwork } = require('firebase/firestore');
 
 const ownerUid = 'Qf6BCLccnvfJv5JEjROoxYlwhSv1';
@@ -16,7 +16,8 @@ function createClient(environment) {
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync('src/renderer/session-sync.js', 'utf8'), context);
   vm.runInNewContext(fs.readFileSync('src/renderer/schema-migrations.js', 'utf8'), context);
-  return { db: environment.authenticatedContext(ownerUid).firestore(),
+  vm.runInNewContext(fs.readFileSync('src/renderer/document-cache.js', 'utf8'), context);
+  return { caches: [context.window.createDocumentCache()], db: environment.authenticatedContext(ownerUid).firestore(),
     sync: context.window.createSessionSyncTools(), schema: context.window.createSchemaMigrations() };
 }
 
@@ -36,10 +37,26 @@ async function readLibrary(client, generation) {
     gameDocs.docs, sessionDocs.docs, generation)));
 }
 
+// The launcher's incremental refresh, under the real security rules.
+async function readLibraryIncrementally(client, cache, generation) {
+  const refs = ['game-records', 'session-records'].map(name => collection(client.db, `users/${ownerUid}/${name}`));
+  const fetchDocs = list => Promise.all(list.map(ref => getDocsFromServer(ref))).then(all => all.map(snapshot => snapshot.docs));
+  const { result, full, read } = await cache.read({ key: generation, fetchAll: () => fetchDocs(refs),
+    fetchSince: since => fetchDocs(refs.map(ref => query(ref, where('ts', '>=', since)))),
+    check: (games, sessions) => plain(client.schema.migrateGames(client.sync.gamesFromDocuments(games, sessions, generation))) });
+  return { games: result, full, read };
+}
+
 async function writeChange(client, generation, base, local) {
   await client.sync.commitChanges({ runTransaction: normalizedTransaction,
     db: client.db, doc, uid: ownerUid, generation, baseGames: base, localGames: local });
   const games = await readLibrary(client, generation);
+  for (const cache of client.caches) {
+    const incremental = await readLibraryIncrementally(client, cache, generation);
+    assert.deepEqual(incremental.games, games, 'the incremental read equals the whole library');
+    if (cache.used) assert.equal(incremental.full, false);
+    cache.used = true;
+  }
   await setDoc(doc(client.db, `users/${ownerUid}/profile/library`),
     { ts: Date.now(), orderIds: games.map(item => String(item.id)) }, { merge: true });
   return games;
