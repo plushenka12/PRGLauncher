@@ -28,7 +28,9 @@ sudo mv "$WEB.new" "$WEB" && sudo rm -rf "$WEB.old"
 
 # Keys: created once with the public Firebase web key only.
 sudo install -d -m 700 "$ENV_DIR"
-if [ ! -f "$ENV_DIR/env" ]; then
+# The folder is readable by root only, so the check needs sudo: without it the
+# file always looks missing and the keys would be overwritten.
+if ! sudo test -e "$ENV_DIR/env"; then
   printf 'FIREBASE_WEB_API_KEY=AIzaSyBL-IHjUiSlmJ2N_caWx_MWAI8v2RL4Rpw\nRAWG_API_KEY=\nSTEAM_WEB_API_KEY=\n' | sudo tee "$ENV_DIR/env" >/dev/null
   sudo chmod 600 "$ENV_DIR/env"
 fi
