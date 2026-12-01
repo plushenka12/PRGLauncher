@@ -155,6 +155,7 @@ UI_COPY.push(['Не пропонувати більше','Don’t offer again'],
 UI_COPY.push(['Міні-таб','Mini-tab'],['Показувати міні-таб','Show the mini-tab'],['Невелике вікно поверх інших: таймер, встановлені ігри й кнопка Switch. Сховати його можна й кнопкою «—» у ньому самому, а повернути — тут або в меню трею.','A small window above the others: the timer, installed games and the Switch button. You can also hide it with its own “—” button, and bring it back here or from the tray menu.']);
 UI_COPY.push(['Монітор → ПК','Monitor → PC'],['Монітор → Switch','Monitor → Switch'],['ПК','PC'],['Налаштувати Switch на моніторі','Set up the Switch on the monitor'],['Монітор ще перемикається…','The monitor is still switching…'],['Switch на моніторі','Switch on the monitor'],['Switch підключено прямо в HDMI монітора, а лаунчер перемикає вхід монітора по DDC/CI. Одна кнопка працює в обидва боки: на Switch і назад на ПК. Вона є в заголовку лаунчера (Switch / ПК), у міні-табі (🎮), у списку переходів («Switch на моніторі»), у режимі геймпада (X) і в меню трею. Звук іде з динаміків або гнізда для навушників монітора. У меню монітора має бути увімкнено DDC/CI.','The Switch is plugged straight into the monitor’s HDMI, and the launcher switches the monitor’s input over DDC/CI. One button works both ways: to the Switch and back to the PC. It is in the launcher’s header (Switch / PC), in the mini-tab (🎮), in the jump list (“Switch on the monitor”), in gamepad mode (X) and in the tray menu. Sound comes from the monitor’s speakers or headphone jack. DDC/CI must be on in the monitor’s menu.']);
 UI_COPY.push(['Вхід Switch','Switch input'],['Перемкнути на Switch','Switch to the console'],['Повернути на ПК','Back to the PC'],['Перевірити монітори','Check monitors'],['Перевіряю монітори…','Checking monitors…'],['Жоден монітор не відповідає по DDC/CI. Увімкни DDC/CI у меню монітора й натисни «Перевірити монітори».','No monitor answers over DDC/CI. Turn DDC/CI on in the monitor’s menu and press “Check monitors”.'],['Не вдалося прочитати монітори.','Could not read the monitors.'],['без DDC/CI','no DDC/CI'],['зараз','now'],['Перемикаю монітор…','Switching the monitor…'],['Монітор перемкнено:','Monitor switched:'],['Монітор не прийняв команду. Перевір DDC/CI і вибраний вхід.','The monitor refused the command. Check DDC/CI and the chosen input.'],['Вибраний монітор не знайдено — натисни «Перевірити монітори».','The chosen monitor is not found — press “Check monitors”.'],['Невідомо, на якому вході ПК: спершу перемкни на Switch із лаунчера.','The PC’s input is not known yet: switch to the console from the launcher first.'],['Спершу вибери монітор.','Choose a monitor first.'],['Не вдалося перемкнути монітор.','Could not switch the monitor.']);
+UI_COPY.push(['Випадкова гра з беклогу','Random backlog game'],['🎲 З беклогу','🎲 From backlog'],['Відкрити гру','Open game'],['🎲 Ще раз','🎲 Again'],['Беклог порожній','The backlog is empty'],['У беклозі немає ігор за цими фільтрами','No backlog games match these filters'],['Ігор у беклозі:','Games in the backlog:'],['Ігор у беклозі за фільтрами:','Backlog games matching the filters:'],['награно','played']);
 const UK_TEXT=new Map(UI_COPY.map(([uk,en])=>[en,uk]));
 const EN_TEXT=new Map(UI_COPY.map(([uk,en])=>[uk,en]));
 let currentLanguage=localStorage.getItem('gv-language')==='en'?'en':'uk';
@@ -1159,17 +1160,69 @@ function hltbLengthBand(game){
   if(!(minutes>0))return 'unknown';
   return minutes<=300?'short':minutes<=1200?'medium':minutes<=3000?'long':'epic';
 }
-function getFilteredGames(){
-  games.forEach(game=>{if(game.status==='Sessions')game.status='QuickPlay';});
-  let list = filter==='all'?[...games]:games.filter(g=>g.status===filter);
-  if(filter==='all'&&!showQuickPlay)list=list.filter(g=>g.status!=='QuickPlay');
-  if(libraryQuery)list=list.filter(g=>g.title.toLocaleLowerCase().includes(libraryQuery));
+// The year, platform, rating and length filters, without the status tab and search.
+function applyExtraFilters(list){
   if(yearFilter!=='all') list=list.filter(g=>getGameYear(g)===yearFilter);
   if(platformFilter!=='all') list=list.filter(g=>(g.platform||'Other')===platformFilter);
   if(ratingFilter==='rated') list=list.filter(g=>g.rating);
   else if(ratingFilter==='unrated') list=list.filter(g=>!g.rating);
   else if(ratingFilter!=='all'){const exact=parseInt(ratingFilter);list=list.filter(g=>g.rating===exact);}
   if(lengthFilter!=='all')list=list.filter(g=>hltbLengthBand(g)===lengthFilter);
+  return list;
+}
+// RANDOM BACKLOG GAME: one game from the backlog that passes the filters, so
+// "short" or "Switch" narrows the draw. A game is not repeated until every
+// other one has been drawn.
+let randomGameId=null,randomOpener=null;
+const randomDrawn=new Set();
+function drawRandomBacklogGame(){
+  const pool=applyExtraFilters(games.filter(game=>game.status==='Backlog'));
+  let fresh=pool.filter(game=>!randomDrawn.has(game.id));
+  if(!fresh.length){randomDrawn.clear();fresh=pool.length>1?pool.filter(game=>game.id!==randomGameId):pool;}
+  const game=fresh[Math.floor(Math.random()*fresh.length)]||null;
+  if(game)randomDrawn.add(game.id);
+  return {game,count:pool.length};
+}
+function showRandomBacklogGame(){
+  const {game,count}=drawRandomBacklogGame();
+  randomGameId=game?.id||null;
+  const byId=id=>document.getElementById(id);
+  const filtered=[yearFilter,platformFilter,ratingFilter,lengthFilter].some(value=>value!=='all');
+  byId('random-cover').hidden=!game;
+  byId('random-cover').replaceChildren(...(game?[coverEl(game)]:[]));
+  byId('random-title').textContent=game?game.title:t(filtered?'У беклозі немає ігор за цими фільтрами':'Беклог порожній');
+  const main=game?.hltb&&!game.hltb.hidden?Number(game.hltb.mainStoryMinutes):0;
+  byId('random-meta').textContent=game?[game.platform,main>0?`HLTB ${fmtHours(main*60000)}`:'',game.playtime>0?`${t('награно')} ${fmtHours(game.playtime)}`:''].filter(Boolean).join(' · '):'';
+  byId('random-scope').textContent=game?`${t(filtered?'Ігор у беклозі за фільтрами:':'Ігор у беклозі:')} ${count}`:'';
+  // Only games the launcher itself can start; the rest are opened instead.
+  byId('random-play').hidden=!(game&&(game.steamAppId||game.localExecutable));
+  byId('random-open').hidden=!game;
+  byId('random-again').hidden=count<2;
+}
+function openRandomBacklog(){
+  randomOpener=document.activeElement;
+  showRandomBacklogGame();
+  document.getElementById('random-modal').classList.remove('hidden');
+  const first=['random-play','random-open','random-close'].map(id=>document.getElementById(id)).find(button=>!button.hidden);
+  first.focus({preventScroll:true});
+}
+function closeRandomBacklog(restoreFocus=true){
+  document.getElementById('random-modal').classList.add('hidden');
+  if(restoreFocus)randomOpener?.focus?.({preventScroll:true});
+  randomOpener=null;
+}
+document.getElementById('random-backlog-btn').onclick=openRandomBacklog;
+document.getElementById('random-again').onclick=()=>{showRandomBacklogGame();const pick=document.getElementById('random-pick');pick.classList.remove('is-rolling');void pick.offsetWidth;pick.classList.add('is-rolling');};
+document.getElementById('random-open').onclick=()=>{const id=randomGameId;closeRandomBacklog();if(getGame(id))openDetail(id);};
+document.getElementById('random-play').onclick=()=>{const id=randomGameId;closeRandomBacklog();if(getGame(id))launchAndTrack(id);};
+document.getElementById('random-close').onclick=()=>closeRandomBacklog();
+document.getElementById('random-modal').addEventListener('click',event=>{if(event.target===event.currentTarget)closeRandomBacklog();});
+function getFilteredGames(){
+  games.forEach(game=>{if(game.status==='Sessions')game.status='QuickPlay';});
+  let list = filter==='all'?[...games]:games.filter(g=>g.status===filter);
+  if(filter==='all'&&!showQuickPlay)list=list.filter(g=>g.status!=='QuickPlay');
+  if(libraryQuery)list=list.filter(g=>g.title.toLocaleLowerCase().includes(libraryQuery));
+  list=applyExtraFilters(list);
   if(librarySort==='time')list.sort((a,b)=>(b.playtime||0)-(a.playtime||0));
   else if(librarySort==='title')list.sort((a,b)=>a.title.localeCompare(b.title,'uk'));
   else if(librarySort==='added')list.sort((a,b)=>(b.added||0)-(a.added||0));
@@ -2448,7 +2501,7 @@ document.getElementById('backlog-import-skip').onclick=()=>document.getElementBy
 function mergeSteamPlaytime(game,source,wasSteamLinked){return steamUtils.mergeSteamPlaytime(game,source,wasSteamLinked);}
 document.getElementById('backlog-import-add').onclick=()=>{const rows=[...document.querySelectorAll('#backlog-import-list .backlog-import-row')];let added=0,merged=0;rows.forEach(row=>{const checkbox=row.querySelector('input[type="checkbox"]');if(!checkbox?.checked)return;const appId=Number(checkbox.dataset.appid);const source=backlogImportGames.find(game=>game.appId===appId);if(!source)return;const sourceTitle=String(source.title||'');const canMatchTitle=sourceTitle&&!/^Steam game #\d+$/i.test(sourceTitle);const titleKey=canMatchTitle?normalizeBackloggdTitle(sourceTitle):'';const existing=games.find(game=>Number(game.steamAppId)===appId||(titleKey&&normalizeBackloggdTitle(game.title)===titleKey));const selectedStatus=row.querySelector('select')?.value||'Backlog';if(existing){const wasSteamLinked=Boolean(existing.steamAppId);existing.steamAppId=appId;existing.steamLastSeenMinutes=existing.steamLastSeenMinutes===undefined&&wasSteamLinked?Number(source.minutes||0):existing.steamLastSeenMinutes;existing.platforms=Array.isArray(existing.platforms)?existing.platforms:['PC'];if(!existing.platforms.includes('PC'))existing.platforms.push('PC');addGameSource(existing,{type:'steam',id:String(appId),platform:'PC'});if(!existing.cover&&source.cover)existing.cover=source.cover;mergeSteamPlaytime(existing,source,wasSteamLinked);if(existing.status!==selectedStatus){const previous=existing.status;existing.status=selectedStatus;addGameHistory(existing,'status',{from:previous,to:selectedStatus},'Steam Import');}addGameHistory(existing,'import',null,'Steam Import');merged++;return;}const now=Date.now();const created={id:uid(),title:sourceTitle||`Steam game #${appId}`,status:selectedStatus,platform:'PC',platforms:['PC'],cover:source.cover||null,notes:null,genres:[],tags:['Steam Import'],rating:null,steamAppId:appId,steamLastSeenMinutes:Number.isFinite(Number(source.minutes))?Number(source.minutes):null,sources:[{type:'steam',id:String(appId),platform:'PC'}],playtime:Math.max(0,Number(source.minutes)||0)*60000,sessions:[],lastPlayed:null,added:now};games.unshift(created);addGameHistory(created,'added',null,'Steam Import',now);added++;});if(added||merged){save();pushToFb();buildFilterBar();renderGrid();updateStats();}document.getElementById('backlog-import-modal').classList.add('hidden');};
 ['game-modal','detail-modal','time-modal','refetch-modal','backlog-import-modal','backloggd-import-modal','steam-discovered-modal','settings-modal','steam-onboarding-modal','add-source-modal','sync-conflict-modal'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target===e.currentTarget){if(id==='sync-conflict-modal')return;else if(id==='settings-modal')settingsUi.close();else if(id==='add-source-modal')closeAddSourceModal();else if(id==='detail-modal')closeDetail();else if(id==='game-modal')closeModal();else if(id==='time-modal'){e.currentTarget.classList.add('hidden');closeDetail();}else e.currentTarget.classList.add('hidden');}}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('quick-status-menu')){closeQuickStatusMenu();return;}if(!document.getElementById('sync-conflict-modal').classList.contains('hidden'))return;if(!document.getElementById('settings-modal').classList.contains('hidden')){settingsUi.close();return;}if(!document.getElementById('add-source-modal').classList.contains('hidden')){closeAddSourceModal();return;}if(!document.getElementById('game-modal').classList.contains('hidden')){closeModal();return;}if(!document.getElementById('time-modal').classList.contains('hidden')){document.getElementById('time-modal').classList.add('hidden');closeDetail();return;}if(!document.getElementById('detail-modal').classList.contains('hidden')){closeDetail();return;}['refetch-modal','backlog-import-modal','backloggd-import-modal','steam-discovered-modal','steam-onboarding-modal'].forEach(id=>document.getElementById(id).classList.add('hidden'));});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('quick-status-menu')){closeQuickStatusMenu();return;}if(!document.getElementById('sync-conflict-modal').classList.contains('hidden'))return;if(!document.getElementById('random-modal').classList.contains('hidden')){closeRandomBacklog();return;}if(!document.getElementById('settings-modal').classList.contains('hidden')){settingsUi.close();return;}if(!document.getElementById('add-source-modal').classList.contains('hidden')){closeAddSourceModal();return;}if(!document.getElementById('game-modal').classList.contains('hidden')){closeModal();return;}if(!document.getElementById('time-modal').classList.contains('hidden')){document.getElementById('time-modal').classList.add('hidden');closeDetail();return;}if(!document.getElementById('detail-modal').classList.contains('hidden')){closeDetail();return;}['refetch-modal','backlog-import-modal','backloggd-import-modal','steam-discovered-modal','steam-onboarding-modal'].forEach(id=>document.getElementById(id).classList.add('hidden'));});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&activeGameId&&activeStart){clearInterval(timerInterval);tickTimer();timerInterval=setInterval(tickTimer,500);} });
 window.addEventListener('beforeunload',()=>{if(activeGameId)stopTimer(false);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&nintendoPendingNotice.length){showNintendoToast(nintendoPendingNotice);nintendoPendingNotice=[];localStorage.removeItem(profileStorageKey('gv-nintendo-pending-notice-v1'));}});

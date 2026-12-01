@@ -64,6 +64,7 @@
     <div class="library-controls">
       <input class="library-search" id="library-search" type="search" placeholder="Пошук у бібліотеці…" aria-label="Пошук у бібліотеці">
       <select class="filter-select" id="library-sort" title="Сортування" aria-label="Сортування"><option value="recent">Остання сесія</option><option value="time">Найбільше часу</option><option value="title">Назва A–Я</option><option value="added">Нещодавно додані</option></select>
+      <button class="btn btn-ghost btn-sm" id="random-backlog-btn" type="button" title="Випадкова гра з беклогу">🎲 З беклогу</button>
       <button class="btn btn-ghost btn-sm" id="filter-toggle" type="button" aria-controls="library-extra-filters" aria-expanded="false">Фільтри</button>
     </div>
     <div class="filter-tabs library-status-tabs">
@@ -367,6 +368,15 @@
 </div>
 
 <!-- REFETCH MODAL -->
+<div class="modal-overlay hidden" id="random-modal">
+  <div class="modal random-modal" role="dialog" aria-modal="true" aria-labelledby="random-title">
+    <div class="random-label" id="random-label">Випадкова гра з беклогу</div>
+    <div class="random-pick" id="random-pick" aria-live="polite"><div class="random-cover" id="random-cover"></div><h2 class="random-title" id="random-title"></h2><p class="random-meta" id="random-meta"></p></div>
+    <p class="random-scope" id="random-scope"></p>
+    <div class="random-actions"><button class="btn btn-primary" id="random-play" type="button">Грати</button><button class="btn btn-ghost" id="random-open" type="button">Відкрити гру</button><button class="btn btn-ghost" id="random-again" type="button">🎲 Ще раз</button><button class="btn btn-ghost" id="random-close" type="button">Закрити</button></div>
+  </div>
+</div>
+
 <div class="modal-overlay hidden" id="refetch-modal">
   <div class="modal" style="max-width:440px">
     <div class="modal-title">Оновлення тегів</div>
