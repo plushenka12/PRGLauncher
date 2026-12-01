@@ -29,7 +29,7 @@ Renderer: src/renderer/index.html
   Firebase users/{uid}/profile/library
   Firebase public-dashboard/{uid} (opt-in)
         |
-  web-dashboard/index.html + Netlify functions
+  web-dashboard/index.html + server functions on the Oracle server
 ```
 
 ## Process responsibilities

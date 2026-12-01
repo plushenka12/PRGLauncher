@@ -145,6 +145,73 @@ function powershellRunner({ execFile, timeout = 20000 }) {
   })
 }
 
+// Keeps one PowerShell with the DDC types compiled for a few minutes, because
+// compiling them is most of a press. Each request is one line in, one line
+// out. If the helper fails, the request runs the slow way instead.
+function persistentRunner({ spawn, fallback, timeout = 20000, idleMs = 5 * 60000, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  const LOOP = `${DDC_TYPES}
+[Console]::Out.WriteLine('ready')
+while ($null -ne ($line = [Console]::In.ReadLine())) {
+  try { $text = [string](& ([scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($line))))) ; $state = 'ok' } catch { $text = ''; $state = 'error' }
+  [Console]::Out.WriteLine($state + ' ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($text)))
+}`
+  let helper = null
+  let idle = null
+
+  function stop(instance = helper) {
+    if (!instance) return
+    if (helper === instance) { helper = null; clearTimer(idle) }
+    instance.dead = true
+    instance.waiting?.reject(new Error('helper stopped'))
+    instance.waiting = null
+    try { instance.child.kill() } catch {}
+  }
+  function start() {
+    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', Buffer.from(LOOP, 'utf16le').toString('base64')], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
+    const instance = { child, dead: false, waiting: null, queue: Promise.resolve() }
+    let buffer = ''
+    child.stdout.setEncoding('utf8')
+    child.stdout.on('data', chunk => {
+      buffer += chunk
+      const lines = buffer.split(/\r?\n/)
+      buffer = lines.pop()
+      for (const line of lines) {
+        const match = /^(ok|error) ([A-Za-z0-9+/=]*)$/.exec(line.trim())
+        if (!match || !instance.waiting) continue
+        const { resolve, reject } = instance.waiting
+        instance.waiting = null
+        if (match[1] === 'ok') resolve(Buffer.from(match[2], 'base64').toString('utf8'))
+        else reject(new Error('request failed'))
+      }
+    })
+    child.on('error', () => stop(instance))
+    child.on('exit', () => stop(instance))
+    child.stdin.on('error', () => stop(instance))
+    return instance
+  }
+  function ask(expression) {
+    const instance = helper && !helper.dead ? helper : (helper = start())
+    const request = instance.queue.then(() => new Promise((resolve, reject) => {
+      if (instance.dead) { reject(new Error('helper stopped')); return }
+      const timer = setTimer(() => stop(instance), timeout)
+      instance.waiting = { resolve: value => { clearTimer(timer); resolve(value) }, reject: error => { clearTimer(timer); reject(error) } }
+      instance.child.stdin.write(`${Buffer.from(expression, 'utf8').toString('base64')}\n`)
+    }))
+    instance.queue = request.catch(() => {})
+    clearTimer(idle)
+    idle = setTimer(() => stop(), idleMs)
+    idle?.unref?.()
+    return request
+  }
+  // The scripts of createMonitorInput are the types and one written value.
+  function run(script) {
+    const match = script.startsWith(DDC_TYPES) && /^\n\[Console\]::Out\.Write\((.+)\)$/.exec(script.slice(DDC_TYPES.length))
+    return match ? ask(match[1]).catch(() => fallback(script)) : fallback(script)
+  }
+  run.stop = () => stop()
+  return run
+}
+
 // Saved choice: which monitor, which input the console is on, and which
 // input the PC was on before the last switch.
 function sanitizeConfig(value) {
@@ -155,6 +222,8 @@ function sanitizeConfig(value) {
     consoleInput: validInput(config.consoleInput) ? config.consoleInput : 0x11,
     pcInput: validInput(config.pcInput) ? config.pcInput : null,
     onConsole: config.onConsole === true,
+    // Since when the monitor shows the console; only shown, never counted as play time.
+    consoleSince: config.onConsole === true && Number.isFinite(config.consoleSince) && config.consoleSince > 0 ? config.consoleSince : null,
   }
 }
 
@@ -167,4 +236,4 @@ function pcInputFor({ pcInput, consoleInput, options = [] }) {
   return values[0] || (consoleInput === 0x0F ? null : 0x0F)
 }
 
-module.exports = { createMonitorInput, powershellRunner, parseInputOptions, cleanMonitor, sanitizeConfig, inputName, parseId, pcInputFor, DDC_TYPES }
+module.exports = { createMonitorInput, powershellRunner, persistentRunner, parseInputOptions, cleanMonitor, sanitizeConfig, inputName, parseId, pcInputFor, DDC_TYPES }

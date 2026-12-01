@@ -10,7 +10,7 @@ PORT="${PRG_ORACLE_PORT:-2222}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 ARCHIVE="$(mktemp -d)/prglauncher-site-$STAMP.tar.gz"
 
-tar -czf "$ARCHIVE" server/functions-server.cjs server/prglauncher-functions.service server/nginx-prglauncher.conf \
+tar -czf "$ARCHIVE" server/functions-server.cjs server/prglauncher-functions.service server/nginx-prglauncher.conf server/nginx-performance.conf \
   server/setup.sh server/set-keys.sh netlify/functions/rawg-search.js netlify/functions/steam-library.js web-dashboard
 
 scp -i "$KEY" -P "$PORT" -q "$ARCHIVE" "$TARGET:/tmp/prglauncher-site.tar.gz"

@@ -66,6 +66,32 @@ test('merging two Nintendo editions adds their times and keeps the second baseli
   assert.equal(nintendo.mergeNintendoEditions({ nintendoTitleId: 'a' }, { title: 'manual' }), false);
   const app = fs.readFileSync('src/renderer/app.js', 'utf8');
   assert.match(app, /primary\.playtime=separateEditions\?Number\(primary\.playtime\|\|0\)\+Number\(duplicate\.playtime\|\|0\):Math\.max/);
-  assert.match(app, /if\(game&&game\.nintendoTitleId&&!nintendoUtils\.ownsTitle\(game,item\.id\)&&cleanTitle\(game\.title\)!==normalizedIncoming\)game=null;/, 'a merely similar name is not linked');
+  assert.match(app, /const game=nintendoUtils\.matchGame\(games,item\);/, 'the sync and the check share one matching rule');
   assert.match(app, /const applied=nintendoUtils\.applyNintendoItem\(game,item,\{now:Date\.now\(\)\}\)/);
+});
+
+test('a hand-made link never counts the same minutes twice', () => {
+  const game = { id: 'c', title: 'Card', platform: 'PC', playtime: 1000, sessions: [] };
+  const item = { id: '01', title: 'Other Name', minutes: 100, lastPlayedAt: '2026-11-12T20:00:00Z', raw: { playedDays: [{ date: '2026-11-12', minutes: 100 }] } };
+  assert.equal(nintendo.linkTitle(game, item), true);
+  assert.equal(game.playtime, 1000, 'nothing is added unless asked');
+  assert.equal(nintendo.linkTitle(game, item, { addTime: true }), false, 'already linked');
+  nintendo.applyNintendoItem(game, item);
+  assert.equal(game.playtime, 1000);
+  assert.deepEqual(game.sessions, [], 'the days known at linking are not imported again');
+  nintendo.applyNintendoItem(game, { ...item, minutes: 130, raw: {} });
+  assert.equal(game.playtime, 1000 + 30 * 60000);
+  const edition = { id: 'd', title: 'D', nintendoTitleId: '99', nintendoLastSeenMinutes: 5, playtime: 0 };
+  assert.equal(nintendo.linkTitle(edition, item, { addTime: true }), true);
+  assert.equal(edition.nintendoTitleId, '99', 'the first title keeps its own baseline');
+  assert.equal(edition.nintendoLastSeenMinutes, 5);
+  assert.equal(edition.nintendoEditions[0].minutes, 100);
+});
+
+test('add-ons and never played entries are not offered as new games', () => {
+  const played = { minutes: 5, lastPlayedAt: null, raw: {} };
+  assert.equal(nintendo.isOfferable(played), true);
+  assert.equal(nintendo.isOfferable({ ...played, raw: { contentType: 'ADD_ON_CONTENT' } }), false);
+  assert.equal(nintendo.isOfferable({ minutes: 0, lastPlayedAt: null, raw: {} }), false);
+  assert.equal(nintendo.isOfferable({ minutes: 0, lastPlayedAt: '2026-11-12T20:00:00Z', raw: { type: 'game' } }), true);
 });

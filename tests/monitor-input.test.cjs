@@ -70,9 +70,11 @@ test('"back to the PC" goes to the recorded input, else DisplayPort 1, else anot
 });
 
 test('the saved choice is sanitized; old capture card and sound fields are dropped', () => {
-  assert.deepEqual(sanitizeConfig(null), { monitorId: null, monitorName: '', consoleInput: 0x11, pcInput: null, onConsole: false });
+  assert.deepEqual(sanitizeConfig(null), { monitorId: null, monitorName: '', consoleInput: 0x11, pcInput: null, onConsole: false, consoleSince: null });
   const config = sanitizeConfig({ monitorId: ID, monitorName: 'DEMO27', consoleInput: 0x12, pcInput: 0x0F, onConsole: true, hasAudio: false, method: 'card', replay: true });
-  assert.deepEqual(config, { monitorId: ID, monitorName: 'DEMO27', consoleInput: 0x12, pcInput: 0x0F, onConsole: true });
+  assert.deepEqual(config, { monitorId: ID, monitorName: 'DEMO27', consoleInput: 0x12, pcInput: 0x0F, onConsole: true, consoleSince: null });
+  assert.equal(sanitizeConfig({ onConsole: true, consoleSince: 5 }).consoleSince, 5);
+  assert.equal(sanitizeConfig({ onConsole: false, consoleSince: 5 }).consoleSince, null);
   assert.equal(sanitizeConfig({ monitorId: 'evil' }).monitorId, null);
   assert.equal(sanitizeConfig({ consoleInput: 999 }).consoleInput, 0x11);
   assert.equal(parseId('\\\\.\\DISPLAY12#3').index, 3);
@@ -124,4 +126,31 @@ test('permissions: no window gets the camera or microphone any more', () => {
   for (const permission of ['geolocation', 'notifications', 'display-capture', 'openExternal', 'hid', 'serial']) {
     assert.equal(allowPermission({ permission, url: file, role: 'main' }), false, permission);
   }
+});
+
+test('one helper serves several requests; a failing one falls back and is replaced', async () => {
+  const { EventEmitter } = require('node:events');
+  const { persistentRunner } = require('../src/main/monitor-input.js');
+  const spawned = [];
+  let answer = expression => `ok ${Buffer.from(`did ${expression}`).toString('base64')}`;
+  const spawn = () => {
+    const child = Object.assign(new EventEmitter(), { stdout: Object.assign(new EventEmitter(), { setEncoding() {} }), killed: false, kill() { child.killed = true; } });
+    child.stdin = Object.assign(new EventEmitter(), { write: line => { const reply = answer(Buffer.from(line.trim(), 'base64').toString()); if (reply) setImmediate(() => { child.stdout.emit('data', 'ready\r\n' + reply.slice(0, 4)); child.stdout.emit('data', reply.slice(4) + '\r\n'); }); else setImmediate(() => child.emit('exit')); } });
+    spawned.push(child);
+    return child;
+  };
+  const slow = [];
+  const run = persistentRunner({ spawn, fallback: async script => { slow.push(script); return 'slow'; } });
+  const script = expression => `${DDC_TYPES}\n[Console]::Out.Write(${expression})`;
+  assert.deepEqual(await Promise.all([run(script('[A]::B(1)')), run(script('[A]::C(2)'))]), ['did [A]::B(1)', 'did [A]::C(2)']);
+  assert.equal(spawned.length, 1);
+  assert.equal(await run('something else'), 'slow', 'only the known scripts use the helper');
+  answer = () => null;
+  assert.equal(await run(script('[A]::D()')), 'slow');
+  assert.equal(slow.length, 2);
+  answer = () => 'ok ' + Buffer.from('again').toString('base64');
+  assert.equal(await run(script('[A]::E()')), 'again');
+  assert.equal(spawned.length, 2);
+  run.stop();
+  assert.equal(spawned[1].killed, true);
 });

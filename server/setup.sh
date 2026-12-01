@@ -48,6 +48,9 @@ fi
 if ! sudo test -d "/etc/letsencrypt/live/$HOST"; then
   sudo certbot --nginx -d "$HOST" --non-interactive --agree-tos --register-unsafely-without-email --redirect
 fi
+# Compression, and HTTP/2 on this site's HTTPS server (certbot wrote it without).
+sudo install -m 644 "$SRC/server/nginx-performance.conf" /etc/nginx/conf.d/prglauncher-performance.conf
+sudo sed -i -E '/http2/! s/^(\s*listen (\[::\]:)?443 ssl)( ipv6only=on)?;/\1 http2\3;/' /etc/nginx/sites-available/prglauncher
 sudo nginx -t && sudo systemctl reload nginx
 
 sleep 1

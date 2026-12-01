@@ -38,5 +38,8 @@ jobs:
         run: npx.cmd firebase emulators:exec --only firestore --project demo-prglauncher "npm.cmd run test:emulator"
         env:
           FIREBASE_TOOLS_DISABLE_UPDATE_CHECK: 'true'
+      - name: Lint JavaScript
+        run: npm run lint:js
+
       - name: Lint Markdown
         run: npm run lint:md

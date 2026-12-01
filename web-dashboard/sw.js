@@ -2,8 +2,8 @@
 // own files come from the network when it answers, so a deploy shows at once;
 // the versioned Firebase modules come from the cache. Firestore and cover
 // requests are never touched.
-const CACHE = 'prg-guest-v1';
-const SHELL = ['./', './library.css', './library.js', './review-markdown.js', './clover.svg', './manifest.json', './icon-192.png'];
+const CACHE = 'prg-guest-v2';
+const SHELL = ['./', './library.css', './library.js', './review-markdown.js', './qr.js', './recap-image.js', './clover.svg', './manifest.json', './icon-192.png'];
 const FIREBASE = ['app', 'firestore'].map(name => `https://www.gstatic.com/firebasejs/13.0.0/firebase-${name}.js`);
 
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...SHELL, ...FIREBASE])).then(() => self.skipWaiting())));

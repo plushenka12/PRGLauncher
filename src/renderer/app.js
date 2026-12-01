@@ -20,11 +20,16 @@ let steamSetupSteamHidden = false;
 let downloadsInterval = null;
 const steamPromptedAppIds = new Set();
 const steamStatusCache = new Map();
-let filter = 'all';
-let yearFilter = 'all';
-let ratingFilter = 'all';
-let lengthFilter = 'all';
-let platformFilter = 'all';
+// The library filters are remembered on this PC, like the sort order.
+const LIBRARY_FILTERS_KEY='gv-library-filters-v1';
+const savedFilters=(()=>{try{const value=JSON.parse(localStorage.getItem(LIBRARY_FILTERS_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch{return {};}})();
+const savedFilter=(name,allowed)=>allowed(savedFilters[name])?savedFilters[name]:'all';
+let filter = savedFilter('status',value=>['Playing','Backlog','Completed','QuickPlay'].includes(value));
+let yearFilter = savedFilter('year',Number.isInteger);
+let ratingFilter = savedFilter('rating',value=>/^(rated|unrated|[1-9]|10)$/.test(value));
+let lengthFilter = savedFilter('length',value=>['short','medium','long','epic','unknown'].includes(value));
+let platformFilter = savedFilter('platform',value=>typeof value==='string'&&value.length<60);
+function saveLibraryFilters(){try{localStorage.setItem(LIBRARY_FILTERS_KEY,JSON.stringify({status:filter,year:yearFilter,rating:ratingFilter,length:lengthFilter,platform:platformFilter}));}catch{}}
 let libraryQuery = '';
 let librarySort = localStorage.getItem('gv-library-sort-v1') || 'recent';
 let showQuickPlay = localStorage.getItem('gv-show-quickplay-v1') === '1';
@@ -160,6 +165,9 @@ UI_COPY.push(['Монітор → ПК','Monitor → PC'],['Монітор → S
 UI_COPY.push(['Вхід Switch','Switch input'],['Перемкнути на Switch','Switch to the console'],['Повернути на ПК','Back to the PC'],['Перевірити монітори','Check monitors'],['Перевіряю монітори…','Checking monitors…'],['Жоден монітор не відповідає по DDC/CI. Увімкни DDC/CI у меню монітора й натисни «Перевірити монітори».','No monitor answers over DDC/CI. Turn DDC/CI on in the monitor’s menu and press “Check monitors”.'],['Не вдалося прочитати монітори.','Could not read the monitors.'],['без DDC/CI','no DDC/CI'],['зараз','now'],['Перемикаю монітор…','Switching the monitor…'],['Монітор перемкнено:','Monitor switched:'],['Монітор не прийняв команду. Перевір DDC/CI і вибраний вхід.','The monitor refused the command. Check DDC/CI and the chosen input.'],['Вибраний монітор не знайдено — натисни «Перевірити монітори».','The chosen monitor is not found — press “Check monitors”.'],['Невідомо, на якому вході ПК: спершу перемкни на Switch із лаунчера.','The PC’s input is not known yet: switch to the console from the launcher first.'],['Спершу вибери монітор.','Choose a monitor first.'],['Не вдалося перемкнути монітор.','Could not switch the monitor.']);
 UI_COPY.push(['Випадкова гра з беклогу','Random backlog game'],['🎲 З беклогу','🎲 From backlog'],['Відкрити гру','Open game'],['🎲 Ще раз','🎲 Again'],['Беклог порожній','The backlog is empty'],['У беклозі немає ігор за цими фільтрами','No backlog games match these filters'],['Ігор у беклозі:','Games in the backlog:'],['Ігор у беклозі за фільтрами:','Backlog games matching the filters:'],['награно','played']);
 UI_COPY.push(['Сховище лаунчера на цьому ПК переповнене. Зміни збережено в хмарі, але не локально — зроби резервну копію в налаштуваннях.','The launcher storage on this PC is full. Changes are saved to the cloud but not locally — make a backup in Settings.']);
+UI_COPY.push(['Завершити сесію','End session'],['Запустити таймер','Start timer'],['Випадкова','Random'],['Чому не синхронізувалось?','Why is it not synced?'],['Рахується','Counted'],['Рахуватиметься з наступної синхронізації','Counted from the next sync'],['Ігнорується','Ignored'],['Доповнення або ще не грали','Add-on, or never played'],['Картка є, але не прив’язана','There is a card, but it is not linked'],['Картки немає','No card'],['Не ігнорувати','Stop ignoring'],['Картка для','Card for'],['Вибери картку…','Choose a card…'],['додати час, що вже є','add the time so far'],['Прив’язати','Link'],['Nintendo не повернула жодної гри','Nintendo returned no games'],['Увійти','Sign in'],['Підключимо твою Steam-бібліотеку','Let’s connect your Steam library'],['Це новий PRG Account. Встав посилання на Steam-профіль, щоб завантажити всю бібліотеку і вибрати ігри для PRGLauncher.','This is a new PRG Account. Paste your Steam profile link to load the whole library and choose games for PRGLauncher.'],['Зробити це пізніше','Do it later'],['Увійди, щоб створити персональне посилання','Sign in to create a personal link'],['Тема застосовується одразу та зберігається для наступних запусків.','The theme applies at once and is kept for the next starts.'],['Зберігає каталог, сесії, тему та списки ігнорування.','Saves the library, sessions, theme and ignore lists.'],['Перевірка доступна для встановленої версії.','The check is available in the installed version.'],['Знаходить жанри й теги для ігор, де їх ще немає.','Finds genres and tags for games that have none yet.'],['Оновлює HLTB і RAWG для всієї бібліотеки. Конфлікти та ігри без збігу з’являться нижче.','Refreshes HLTB and RAWG for the whole library. Conflicts and games without a match appear below.'],['Об’єднання дублікатів','Merging duplicates'],['Перевір назви, вибери основну картку та об’єднай джерела й сесії вручну. Останню операцію можна скасувати.','Check the names, choose the main card and merge sources and sessions by hand. The last merge can be undone.'],['Перевірити дублікати','Check duplicates'],['Скасувати останнє об’єднання','Undo the last merge'],['Дублікати бібліотеки','Library duplicates'],['Перевіряємо назви та джерела…','Checking names and sources…'],['Конфлікти метаданих','Metadata conflicts'],['Оберіть правильний збіг для кожної гри.','Choose the right match for each game.'],['Steam працює у фоні. Прогрес береться з його локальних файлів; якщо Steam ще не записав точний обсяг, лаунчер покаже стан без вигаданого відсотка.','Steam runs in the background. Progress comes from its local files; if Steam has not written the exact size yet, the launcher shows the state without an invented percentage.'],['Наявні Steam/Nintendo-сесії залишаться в цій самій картці.','Existing Steam/Nintendo sessions stay on the same card.'],['Буде зроблено запит до RAWG для кожної гри і оновлено жанри та теги англійською. Процес може зайняти хвилину для великої бібліотеки.','RAWG is asked about every game and its genres and tags are refreshed in English. A large library may take a minute.'],['Обробка...','Working...'],['— авто або вручну','— automatic or manual'],['Виконуваний файл','Executable'],['Змінити','Change'],['Робоча папка','Working folder'],['— необов’язково','— optional'],['Параметри запуску','Launch options'],['✕ Скинути','✕ Clear'],['Total Playtime (зміни напряму)','Total Playtime (edit directly)'],['Зміна цього поля замінить загальний playtime (сесії залишаться)','Changing this field replaces the total playtime (sessions stay)'],['Сесії (редагуй або видаляй)','Sessions (edit or delete)'],['Пароль (мінімум 6 символів)','Password (at least 6 characters)'],['Згорнути вікно','Minimize window'],['Розгорнути вікно','Maximize window'],['Пошук у бібліотеці','Search the library'],['Сортування','Sort'],['https://steamcommunity.com/id/твій-профіль','https://steamcommunity.com/id/your-profile'],['Розділи налаштувань','Settings sections'],['Оновити всі теги англійською','Refresh all tags in English'],['Закрити дублікати','Close duplicates'],['Закрити конфлікти','Close conflicts'],['напр. 1245620 (Elden Ring)','e.g. 1245620 (Elden Ring)'],['За замовчуванням — папка гри','The game’s folder by default'],['Напр. --fullscreen','E.g. --fullscreen'],['Не вдалося запустити гру з пристрою.','Could not start the game from this PC.'],['Не вдалося виконати дію через Steam.','Steam could not do that.'],['Додай першу сесію, щоб побачити історію.','Add a first session to see the story.']);
+UI_COPY.push(['Рік','Year'],['G   Продовжити з Google','G   Continue with Google']);
+UI_COPY.push(['Картинка рекапу','Recap picture'],['активних днів','active days'],['ігор зіграно','games played'],['Не вдалося створити картинку рекапу.','Could not make the recap picture.'],['QR-код','QR code'],['QR-код твоєї бібліотеки','QR code of your library'],['Наведи камеру телефону','Point a phone camera at it']);
 const UK_TEXT=new Map(UI_COPY.map(([uk,en])=>[en,uk]));
 const EN_TEXT=new Map(UI_COPY.map(([uk,en])=>[uk,en]));
 let currentLanguage=localStorage.getItem('gv-language')==='en'?'en':'uk';
@@ -241,18 +249,24 @@ function getAllYears() {
 function buildFilterBar() {
   // Year select
   const ysel = document.getElementById('f-bar-year');
-  const curY = ysel.value;
   const years = getAllYears();
+  // A remembered year or platform may no longer exist in the library.
+  if(games.length&&yearFilter!=='all'&&!years.includes(yearFilter))yearFilter='all';
+  if(games.length&&platformFilter!=='all'&&!games.some(game=>(game.platform||'Other')===platformFilter))platformFilter='all';
+  const curY = yearFilter;
   ysel.innerHTML = '<option value="all">All years</option>'
     + years.map(yr => `<option value="${yr}" ${curY==yr?'selected':''}>${yr}</option>`).join('');
   // Platform select
   const psel = document.getElementById('f-bar-platform');
-  const curP = psel.value;
+  const curP = platformFilter;
   const platforms = [...new Set(games.map(g=>g.platform).filter(Boolean))].sort();
   psel.innerHTML = '<option value="all">All platforms</option>'
     + platforms.map(p => `<option value="${p}" ${curP===p?'selected':''}>${PLATFORM_ICONS[p]||''} ${p}</option>`).join('');
   // Restore platform value
-  if(curP) psel.value = curP;
+  psel.value = platformFilter;ysel.value=String(yearFilter);
+  document.getElementById('f-bar-rating').value=ratingFilter;document.getElementById('f-bar-length').value=lengthFilter;
+  const activeFilters=[yearFilter,ratingFilter,lengthFilter,platformFilter].filter(value=>value!=='all').length;
+  const toggle=document.getElementById('filter-toggle');if(activeFilters)toggle.dataset.active=activeFilters;else delete toggle.dataset.active;
   // Active styling
   [ysel, document.getElementById('f-bar-rating'), document.getElementById('f-bar-length'), psel].forEach(sel => {
     sel.classList.toggle('active', sel.value !== 'all');
@@ -1311,6 +1325,29 @@ function setGameStatus(gameId,status){
   buildFilterBar();renderGrid();updateStats();
   if(detailId===gameId&&document.getElementById('detail-modal').classList.contains('hidden')===false)openDetail(gameId);
 }
+function openGameMenu(gameId,x,y,opener){
+  closeQuickStatusMenu();
+  const game=getGame(gameId);if(!game)return;
+  const menu=document.createElement('div');menu.id='quick-status-menu';menu.className='quick-status-menu game-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label',game.title);
+  const add=(label,action,active=false)=>{const button=document.createElement('button');button.type='button';button.setAttribute('role','menuitem');button.textContent=t(label);button.classList.toggle('active',active);button.onclick=event=>{event.stopPropagation();closeQuickStatusMenu();action();};menu.appendChild(button);};
+  const line=()=>{const node=document.createElement('div');node.className='game-menu-line';node.setAttribute('role','separator');menu.appendChild(node);};
+  if(activeGameId===gameId)add('Завершити сесію',()=>stopTimer(false));
+  else add(game.steamAppId||game.localExecutable?'Грати':'Запустити таймер',()=>launchAndTrack(gameId));
+  add('Відкрити гру',()=>openDetail(gameId));
+  add('Редагувати',()=>openEditModal(gameId));
+  line();
+  GAME_STATUSES.forEach(status=>add(status,()=>setGameStatus(gameId,status),status===game.status));
+  document.body.appendChild(menu);
+  menu.style.left=`${Math.max(10,Math.min(window.innerWidth-menu.offsetWidth-10,x))}px`;
+  menu.style.top=`${Math.max(10,Math.min(window.innerHeight-menu.offsetHeight-10,y))}px`;
+  const items=[...menu.querySelectorAll('button')];
+  menu.addEventListener('keydown',event=>{
+    const index=items.indexOf(document.activeElement);
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();items[(index+(event.key==='ArrowDown'?1:items.length-1))%items.length].focus();}
+    else if(event.key==='Escape'||event.key==='Tab'){event.preventDefault();event.stopPropagation();closeQuickStatusMenu();opener?.focus?.({preventScroll:true});}
+  });
+  items[0].focus({preventScroll:true});
+}
 function openQuickStatusMenu(gameId,anchor){
   closeQuickStatusMenu();
   const game=getGame(gameId);if(!game)return;
@@ -1353,7 +1390,7 @@ function gameCardSignature(game){
 }
 
 function resetLibraryFilters(){
-  libraryQuery='';yearFilter='all';ratingFilter='all';lengthFilter='all';platformFilter='all';filter='all';
+  libraryQuery='';yearFilter='all';ratingFilter='all';lengthFilter='all';platformFilter='all';filter='all';saveLibraryFilters();
   document.getElementById('library-search').value='';
   for(const id of ['f-bar-year','f-bar-rating','f-bar-length','f-bar-platform'])document.getElementById(id).value='all';
   if(games.length&&games.every(game=>game.status==='QuickPlay')){showQuickPlay=true;document.getElementById('quickplay-toggle').checked=true;localStorage.setItem('gv-show-quickplay-v1','1');}
@@ -1763,23 +1800,12 @@ document.getElementById('as-add').onclick=()=>{
 };
 
 // STATS PAGE
-function drawRecapWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines=2){const words=String(text||'—').split(/\s+/);const lines=[];let line='';words.forEach(word=>{const next=line?`${line} ${word}`:word;if(ctx.measureText(next).width<=maxWidth||!line)line=next;else{lines.push(line);line=word;}});if(line)lines.push(line);const visible=lines.slice(0,maxLines);if(lines.length>maxLines){let last=visible[maxLines-1];while(ctx.measureText(`${last}…`).width>maxWidth&&last.length>2)last=last.slice(0,-1).trim();visible[maxLines-1]=`${last}…`;}visible.forEach((item,index)=>ctx.fillText(item,x,y+index*lineHeight));return visible.length;}
-async function loadRecapImage(url){if(!url)return null;return new Promise(resolve=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=url;});}
-function drawRecapCover(ctx,image,x,y,width,height){if(!image)return;const sourceRatio=image.width/image.height;const targetRatio=width/height;let sx=0,sy=0,sw=image.width,sh=image.height;if(sourceRatio>targetRatio){sw=image.height*targetRatio;sx=(image.width-sw)/2;}else if(sourceRatio<targetRatio){sh=image.width/targetRatio;sy=(image.height-sh)/2;}ctx.drawImage(image,sx,sy,sw,sh,x,y,width,height);}
-function drawRecapContain(ctx,image,x,y,width,height){if(!image)return;const scale=Math.min(width/image.width,height/image.height);const drawWidth=image.width*scale;const drawHeight=image.height*scale;const drawX=x+(width-drawWidth)/2;const drawY=y+(height-drawHeight)/2;ctx.fillStyle='rgba(8,8,15,.32)';ctx.fillRect(x,y,width,height);ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);}
-async function shareRecapImage({year,playtime,sessions,activeDays,streak,longestSession=0,topGame,topTime,topGames=[],monthly=[]}){
-  const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=900;const ctx=canvas.getContext('2d');if(!ctx)return;
-  const gradient=ctx.createLinearGradient(0,0,1400,900);gradient.addColorStop(0,'#211643');gradient.addColorStop(.58,'#0d1d2e');gradient.addColorStop(1,'#061b1c');ctx.fillStyle=gradient;ctx.fillRect(0,0,canvas.width,canvas.height);
-  const glow=ctx.createRadialGradient(1180,70,10,1180,70,520);glow.addColorStop(0,'rgba(62,227,164,.3)');glow.addColorStop(1,'rgba(62,227,164,0)');ctx.fillStyle=glow;ctx.fillRect(700,0,700,520);
-  ctx.fillStyle='#f4f3ff';ctx.font='900 52px Arial';ctx.fillText(t('Твій рік у іграх'),70,112);ctx.fillStyle='#3ee3a4';ctx.font='800 22px Arial';ctx.textAlign='right';ctx.fillText(`PRG RECAP · ${year}`,1330,64);ctx.textAlign='left';
-  const cards=[['НАГРАНО',fmtHours(playtime),'◷'],['СЕСІЙ',String(sessions),'▦'],['АКТИВНИХ ДНІВ',String(activeDays),'✦'],['НАЙДОВША СЕРІЯ',`${streak} ${t('дн.')}`,'↗'],['НАЙДОВША СЕСІЯ',longestSession?fmtHours(longestSession):'—','◉']];const cardWidth=244;cards.forEach((card,index)=>{const x=70+index*257;ctx.fillStyle='rgba(7,6,17,.52)';ctx.fillRect(x,160,cardWidth,110);ctx.strokeStyle='rgba(62,227,164,.2)';ctx.strokeRect(x,160,cardWidth,110);ctx.fillStyle='#8b5cf6';ctx.font='800 21px Arial';ctx.fillText(card[2],x+18,196);ctx.fillStyle='#aaa4c5';ctx.font='700 12px Arial';ctx.fillText(card[0],x+48,196);ctx.fillStyle='#f4f3ff';ctx.font='900 28px Arial';ctx.fillText(card[1],x+18,242);});
-  const topImages=await Promise.all(topGames.slice(0,5).map(item=>loadRecapImage(item.game?.cover)));const coverImage=topImages[0];
-  ctx.fillStyle='rgba(7,6,17,.4)';ctx.fillRect(70,305,610,335);ctx.strokeStyle='rgba(62,227,164,.22)';ctx.strokeRect(70,305,610,335);ctx.fillStyle='#3ee3a4';ctx.font='800 14px Arial';ctx.fillText(`✦  ${t('Гра року')}`,100,340);if(coverImage)drawRecapContain(ctx,coverImage,100,360,180,205);ctx.fillStyle='#f4f3ff';ctx.font='900 30px Arial';drawRecapWrappedText(ctx,topGame||'—',310,405,330,38,3);ctx.fillStyle='#8b5cf6';ctx.font='900 25px Arial';ctx.fillText(topTime?fmtHours(topTime):'—',310,535);ctx.fillStyle='#aaa4c5';ctx.font='600 14px Arial';ctx.fillText(t('Твоя найулюбленіша гра року'),310,563);
-  ctx.fillStyle='rgba(7,6,17,.4)';ctx.fillRect(720,305,610,335);ctx.strokeStyle='rgba(139,92,246,.28)';ctx.strokeRect(720,305,610,335);ctx.fillStyle='#aaa4c5';ctx.font='800 14px Arial';ctx.fillText(t('Топ ігор за часом'),750,340);const maxTop=Math.max(1,...topGames.map(item=>item.ms||0));topGames.slice(0,5).forEach((item,index)=>{const y=365+index*53,image=topImages[index];ctx.fillStyle=index===0?'rgba(62,227,164,.1)':'rgba(139,92,246,.07)';ctx.fillRect(742,y-7,566,48);ctx.beginPath();ctx.arc(765,y+16,15,0,Math.PI*2);ctx.fillStyle=index===0?'#3ee3a4':'#8b5cf6';ctx.fill();ctx.fillStyle='#08131b';ctx.font='900 15px Arial';ctx.textAlign='center';ctx.fillText(String(index+1),765,y+21);ctx.textAlign='left';if(image)drawRecapCover(ctx,image,790,y-4,42,42);ctx.fillStyle='#f4f3ff';ctx.font='700 14px Arial';ctx.fillText(String(item.game?.title||'—').slice(0,38),848,y+11);const barY=y+27;ctx.fillStyle='#292442';ctx.fillRect(848,barY,365,7);ctx.fillStyle=index===0?'#3ee3a4':'#8b5cf6';ctx.fillRect(848,barY,Math.max(8,365*(item.ms||0)/maxTop),7);ctx.fillStyle='#f4f3ff';ctx.font='800 12px Arial';ctx.textAlign='right';ctx.fillText(fmtHours(item.ms||0),1285,barY+6);ctx.textAlign='left';});
-  ctx.fillStyle='rgba(7,6,17,.4)';ctx.fillRect(70,665,1260,165);ctx.strokeStyle='rgba(62,227,164,.18)';ctx.strokeRect(70,665,1260,165);ctx.fillStyle='#aaa4c5';ctx.font='800 14px Arial';ctx.fillText(t('Активність по місяцях'),100,700);const maxMonth=Math.max(1,...monthly);const maxMonthIndex=monthly.indexOf(Math.max(...monthly));monthly.forEach((value,index)=>{const x=125+index*94,h=Math.max(4,Math.round((value||0)/maxMonth*82));ctx.fillStyle=index===maxMonthIndex?'#3ee3a4':'#8b5cf6';ctx.fillRect(x,795-h,44,h);ctx.fillStyle='#777b98';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText(String(index+1).padStart(2,'0'),x+22,818);if(index===maxMonthIndex){ctx.fillStyle='#3ee3a4';ctx.font='800 14px Arial';ctx.fillText('★',x+22,780-h);}ctx.textAlign='left';});ctx.fillStyle='#aaa4c5';ctx.font='600 14px Arial';ctx.fillText(t('Твоя гра року — та місяць, коли ти грав найбільше.'),100,870);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)return;const file=new File([blob],`PRG-Recap-${year}.png`,{type:'image/png'});
-  try{if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:`PRG Recap ${year}`,files:[file]});return;}}catch(error){if(error?.name==='AbortError')return;}
-  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+async function shareRecapPicture(button,year){
+  const recap=makeStatsDashboard().yearly?.[year];if(!recap||button.disabled)return;
+  button.disabled=true;
+  try{await window.PRGRecapImage.share(window.PRGRecapImage.fromYear(recap,{hours:fmtHours,title:t('Твій рік у іграх'),footer:'PRGLauncher',labels:{gameOfYear:t('Гра року'),played:t('награно'),sessions:t('Сесій').toLocaleLowerCase(),days:t('активних днів'),games:t('ігор зіграно')}}));}
+  catch(error){console.error('[Recap] Could not draw the picture',error);alert(t('Не вдалося створити картинку рекапу.'));}
+  finally{button.disabled=false;}
 }
 function renderStatsOverview(){
   const root=document.getElementById('year-recap');if(!root)return;
@@ -1856,6 +1882,8 @@ function addPaceStatsPanel(){
 function renderStatsPage(){
   const finishPerf=perfMetrics.start('statsRender');
   const stats=renderStatsOverview();
+  const yearSelect=document.getElementById('stats-year-select');
+  if(stats?.sessions?.length&&yearSelect){const picture=document.createElement('button');picture.type='button';picture.className='btn btn-ghost btn-sm';picture.id='stats-picture-btn';picture.textContent=t('Картинка рекапу');picture.onclick=()=>shareRecapPicture(picture,yearSelect.value);yearSelect.after(picture);}
   if(stats)addMostReturnedStatsCard(stats);
   if(stats)addPaceStatsPanel();
   finishPerf(stats?1:0);
@@ -2047,11 +2075,31 @@ document.getElementById('find-duplicates-btn')?.addEventListener('click',()=>ope
 document.getElementById('duplicate-close')?.addEventListener('click',()=>document.getElementById('duplicate-modal')?.classList.add('hidden'));
 document.getElementById('duplicate-close-bottom')?.addEventListener('click',()=>document.getElementById('duplicate-modal')?.classList.add('hidden'));
 
-document.getElementById('f-bar-year').onchange=e=>{yearFilter=e.target.value==='all'?'all':parseInt(e.target.value);buildFilterBar();renderGrid();updateStats();};
-document.getElementById('f-bar-rating').onchange=e=>{ratingFilter=e.target.value;buildFilterBar();renderGrid();updateStats();};
-document.getElementById('f-bar-length').onchange=e=>{lengthFilter=e.target.value;buildFilterBar();renderGrid();updateStats();};
-document.getElementById('f-bar-platform').onchange=e=>{platformFilter=e.target.value;buildFilterBar();renderGrid();updateStats();};
+document.getElementById('f-bar-year').onchange=e=>{yearFilter=e.target.value==='all'?'all':parseInt(e.target.value);saveLibraryFilters();buildFilterBar();renderGrid();updateStats();};
+document.getElementById('f-bar-rating').onchange=e=>{ratingFilter=e.target.value;saveLibraryFilters();buildFilterBar();renderGrid();updateStats();};
+document.getElementById('f-bar-length').onchange=e=>{lengthFilter=e.target.value;saveLibraryFilters();buildFilterBar();renderGrid();updateStats();};
+document.getElementById('f-bar-platform').onchange=e=>{platformFilter=e.target.value;saveLibraryFilters();buildFilterBar();renderGrid();updateStats();};
 document.getElementById('library-search').oninput=e=>{libraryQuery=e.target.value.trim().toLocaleLowerCase();renderGrid();};
+// LIBRARY SHORTCUTS: Ctrl+F or / to search, Enter opens the first game found,
+// Esc clears the search, Ctrl+N adds a game. Not while a dialog is open.
+const dialogOpen=()=>Boolean(document.querySelector('.modal-overlay:not(.hidden)'))||couchMode?.isOpen?.()||document.getElementById('login-overlay').style.display==='flex';
+document.getElementById('library-search').addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.isComposing){const first=libraryQuery?getFilteredGames()[0]:null;if(first){event.preventDefault();openDetail(first.id);}}
+  else if(event.key==='Escape'&&event.target.value){event.preventDefault();event.stopPropagation();event.target.value='';libraryQuery='';renderGrid();}
+});
+document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.altKey||event.metaKey||dialogOpen())return;
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)||event.target.isContentEditable;
+  if((event.ctrlKey&&!event.shiftKey&&event.code==='KeyF')||(!event.ctrlKey&&event.key==='/'&&!typing)){event.preventDefault();setMainPage('library');const search=document.getElementById('library-search');search.focus();search.select();}
+  else if(event.ctrlKey&&!event.shiftKey&&event.code==='KeyN'&&!guestBlock()){event.preventDefault();openAddSourceModal();}
+});
+// Right click (or the menu key) on a card: play, open, edit, status.
+document.getElementById('game-grid').addEventListener('contextmenu',event=>{
+  const card=event.target.closest('.game-card');if(!card||guestBlock())return;
+  event.preventDefault();
+  const box=card.getBoundingClientRect(),keyboard=event.clientX===0&&event.clientY===0||event.button===-1;
+  openGameMenu(card.dataset.id,keyboard?box.left+20:event.clientX,keyboard?box.top+20:event.clientY,card);
+});
 document.getElementById('filter-toggle').onclick=()=>{const bar=document.getElementById('library-extra-filters');const button=document.getElementById('filter-toggle');const collapsed=bar.classList.toggle('is-collapsed');bar.inert=collapsed;button.setAttribute('aria-expanded',String(!collapsed));button.textContent=t(collapsed?'Фільтри':'Сховати фільтри');};
 document.getElementById('quickplay-toggle').checked=showQuickPlay;
 document.getElementById('quickplay-toggle').onchange=e=>{showQuickPlay=e.target.checked;localStorage.setItem('gv-show-quickplay-v1',showQuickPlay?'1':'0');buildFilterBar();renderGrid();updateStats();};
@@ -2069,7 +2117,7 @@ document.getElementById('f-search').addEventListener('input',e=>{
 document.addEventListener('click',e=>{const modal=document.getElementById('game-modal');if(!modal.classList.contains('hidden')&&!document.querySelector('.search-wrap').contains(e.target))document.getElementById('search-results').classList.add('hidden');});
 document.addEventListener('click',event=>{if(!event.target.closest('.quick-status-menu,.status-control'))closeQuickStatusMenu();});
 function setStatusFilter(status){
-  filter=status;
+  filter=status;saveLibraryFilters();
   document.querySelectorAll('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===status));
   document.querySelectorAll('.stat-filter').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.status===status)));
   renderGrid();updateStats();
@@ -2150,14 +2198,8 @@ async function syncNintendoLibrary({showIgnored=false,announce=true}={}){
     if(owner!==currentUser?.uid||!nintendoProfileReady)return false;
     const incoming=normalizeNintendoHistory(result.data||{});let changed=0,matched=0;const pending=[],updatedTitles=[];
     incoming.forEach(item=>{
-      const cleanTitle=nintendoUtils.editionKey;
-      const normalizedIncoming=cleanTitle(item.title);
-      let game=games.find(g=>nintendoUtils.ownsTitle(g,item.id))||games.find(g=>{const normalizedGame=cleanTitle(g.title);const hasExternalSource=g.backloggdGameId||g.sources?.some(source=>source.type==='backloggd'||source.type==='nintendo');return (hasExternalSource||g.tags?.includes('Nintendo Sync')||g.platform?.startsWith('Nintendo'))&&normalizedGame&&(normalizedGame===normalizedIncoming||normalizedGame.includes(normalizedIncoming)||normalizedIncoming.includes(normalizedGame));});
-      // A card already linked to another Nintendo title takes this one only
-      // as another edition of the same game (equal names once the edition is
-      // stripped); a merely similar name is offered as a new game instead.
-      if(game&&game.nintendoTitleId&&!nintendoUtils.ownsTitle(game,item.id)&&cleanTitle(game.title)!==normalizedIncoming)game=null;
-      if(!game){if(showIgnored||!nintendoIgnoredIds.has(item.id))pending.push(item);return;}
+      const game=nintendoUtils.matchGame(games,item);
+      if(!game){if((showIgnored||!nintendoIgnoredIds.has(item.id))&&nintendoUtils.isOfferable(item))pending.push(item);return;}
       matched++;
       addGameSource(game,{type:'nintendo',id:String(item.id),platform:item.platform||'Nintendo Switch'});
       const applied=nintendoUtils.applyNintendoItem(game,item,{now:Date.now()});changed+=applied.changed;if(applied.updated)updatedTitles.push(game.title);
@@ -2174,6 +2216,49 @@ async function syncNintendoLibrary({showIgnored=false,announce=true}={}){
 }
 document.getElementById('nintendo-covers-btn')?.addEventListener('click',async()=>{if(guestBlock())return;const targets=games.filter(g=>g.tags?.includes('Nintendo Sync')&&!g.cover);if(!targets.length){setNintendoSyncStatus('Усі Nintendo-ігри вже мають обкладинки',true);return;}const btn=document.getElementById('nintendo-covers-btn');btn.disabled=true;let found=0;for(const game of targets){try{const data=await searchRAWG(game.title);const image=data?.results?.[0]?.background_image;if(image){game.cover=image;found++;}await new Promise(resolve=>setTimeout(resolve,250));}catch{}}save();pushToFb();renderGrid();updateStats();btn.disabled=false;setNintendoSyncStatus(`Обкладинки оновлено: ${found} з ${targets.length}`,true);});
 document.getElementById('nintendo-full-sync-btn')?.addEventListener('click',()=>loadNintendoHistory(true));
+
+// WHY NOT SYNCED: every Nintendo record with what the launcher does with it,
+// and a way to link it to a card or stop ignoring it.
+const NINTENDO_STATES={linked:'Рахується',matches:'Рахуватиметься з наступної синхронізації',ignored:'Ігнорується',addon:'Доповнення або ще не грали',unlinked:'Картка є, але не прив’язана',new:'Картки немає'};
+async function checkNintendoSync(){
+  const box=document.getElementById('nintendo-check');
+  if(!(await loadNintendoHistory(true)))return;
+  document.getElementById('nintendo-history-preview').classList.add('hidden');
+  box.hidden=false;renderNintendoCheck();
+}
+function renderNintendoCheck(){
+  const box=document.getElementById('nintendo-check');
+  const order=['unlinked','ignored','new','matches','linked','addon'];
+  const rows=nintendoUtils.diagnose(nintendoHistoryData,games,nintendoIgnoredIds).sort((a,b)=>order.indexOf(a.state)-order.indexOf(b.state)||a.item.title.localeCompare(b.item.title));
+  const cards=[...games].sort((a,b)=>a.title.localeCompare(b.title,'uk'));
+  box.replaceChildren(...rows.map(({item,state,game})=>{
+    const row=document.createElement('div');row.className=`nintendo-check-row is-${state}`;
+    const title=document.createElement('b');title.textContent=item.title;
+    const note=document.createElement('span');note.textContent=`${item.minutes?`${Math.round(item.minutes/6)/10} ${t('год')} · `:''}${t(NINTENDO_STATES[state])}${game?` · ${game.title} (${game.platform||'PC'})`:''}`;
+    row.append(title,note);
+    if(state==='ignored'){const back=document.createElement('button');back.type='button';back.className='btn btn-ghost btn-sm';back.textContent=t('Не ігнорувати');back.onclick=()=>{nintendoIgnoredIds.delete(item.id);localStorage.setItem(profileStorageKey('gv-nintendo-ignored-v1'),JSON.stringify([...nintendoIgnoredIds]));renderNintendoCheck();};row.append(back);}
+    if(state!=='linked'&&state!=='matches'){
+      const form=document.createElement('div');form.className='nintendo-check-link';
+      const select=document.createElement('select');select.className='filter-select';select.setAttribute('aria-label',`${t('Картка для')} ${item.title}`);
+      select.append(...[['',t('Вибери картку…')],...cards.map(card=>[card.id,`${card.title} · ${card.platform||'PC'}`])].map(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;return option;}));
+      if(game)select.value=game.id;
+      const label=document.createElement('label'),add=document.createElement('input');add.type='checkbox';label.append(add,` ${t('додати час, що вже є')}`);
+      const link=document.createElement('button');link.type='button';link.className='btn btn-ghost btn-sm';link.textContent=t('Прив’язати');
+      link.onclick=()=>{
+        const target=getGame(select.value);
+        if(!target||guestBlock()||!nintendoUtils.linkTitle(target,item,{addTime:add.checked}))return;
+        addGameSource(target,{type:'nintendo',id:String(item.id),platform:item.platform||'Nintendo Switch'});
+        nintendoIgnoredIds.delete(item.id);localStorage.setItem(profileStorageKey('gv-nintendo-ignored-v1'),JSON.stringify([...nintendoIgnoredIds]));
+        save();pushToFb();renderGrid();updateStats();renderNintendoCheck();
+        setNintendoSyncStatus(`${item.title} → ${target.title}`,true);
+      };
+      form.append(select,label,link);row.append(form);
+    }
+    return row;
+  }));
+  if(!rows.length)feedbackUi.renderState(box,'empty',{title:'Nintendo не повернула жодної гри',detail:'',icon:'—'});
+}
+document.getElementById('nintendo-check-btn')?.addEventListener('click',checkNintendoSync);
 
 // NINTENDO 3DS: the PRG 3DS homebrew sends the console's play history over
 // the home network to the main process, which parses it and keeps it until
@@ -2425,7 +2510,6 @@ async function openSteamImport(source){
 }
 function showSteamOnboarding(){if(!currentUser||!syncActive)return;document.getElementById('steam-onboarding-modal').classList.remove('hidden');document.getElementById('steam-onboarding-url').focus();}
 let backloggdImportGames=[];
-function backloggdGameTitleKey(value){return normalizeBackloggdTitle(value).replace(/\b(nintendo switch 2 edition|nintendo switch edition|switch 2 edition|switch edition|complete edition|game of the year edition|goty edition|definitive edition|deluxe edition|ultimate edition|gold edition|enhanced edition|director s cut|remastered edition)\b/g,' ').replace(/\s+/g,' ').trim();}
 function mapBackloggdStatus(value){const status=String(value||'').toLocaleLowerCase();if(/wish|want|shelf|abandon|dropped|retired/.test(status))return null;if(/playing|currently|progress/.test(status))return 'Playing';if(/played|finish|complete|done|beat/.test(status))return 'Completed';if(/backlog|plan|queue|unplayed/.test(status))return 'Backlog';return 'Backlog';}
 function backloggdCoverUrl(value){const cover=String(value||'').trim();if(!cover)return '';if(cover.startsWith('//'))return `https:${cover}`;if(cover.startsWith('/'))return `https://backloggd.com${cover}`;return cover;}
 function updateBackloggdImportButton(){const selected=[...document.querySelectorAll('#backloggd-import-list .backloggd-import-row input:not(:disabled):checked')].length;const button=document.getElementById('backloggd-import-add');button.disabled=!selected;button.textContent=`${t('Додати вибрані')} (${selected})`;}
@@ -2449,7 +2533,6 @@ document.getElementById('backloggd-import-clear-all').onclick=()=>setBackloggdIm
 document.getElementById('backloggd-import-skip').onclick=()=>document.getElementById('backloggd-import-modal').classList.add('hidden');
 async function enrichBackloggdPreviewCovers(){const rows=[...document.querySelectorAll('#backloggd-import-list .backloggd-import-row')];for(const row of rows){const source=backloggdImportGames[Number(row.querySelector('.backloggd-import-check')?.dataset.index)];if(!source?.title||source.rawgCover)continue;try{const data=await searchRAWG(source.title);const match=bestRawgMatch(source.title,data?.results);if(match?.background_image){source.rawgCover=match.background_image;const image=row.querySelector('.backloggd-import-cover');if(image)image.src=match.background_image;}await new Promise(resolve=>setTimeout(resolve,180));}catch{}}}
 function mergeGameRecord(primary,duplicate){if(!primary||!duplicate||primary===duplicate)return primary;ensureGameSources(primary);ensureGameSources(duplicate);(duplicate.sources||[]).forEach(source=>addGameSource(primary,source));primary.platforms=[...new Set([...(primary.platforms||[]),...(duplicate.platforms||[]),primary.platform,duplicate.platform].filter(Boolean))];if(!primary.steamAppId&&duplicate.steamAppId)primary.steamAppId=duplicate.steamAppId;const separateEditions=nintendoUtils.mergeNintendoEditions(primary,duplicate);if(!primary.nintendoTitleId&&duplicate.nintendoTitleId)primary.nintendoTitleId=duplicate.nintendoTitleId;if(primary.steamLastSeenMinutes==null&&duplicate.steamLastSeenMinutes!=null)primary.steamLastSeenMinutes=duplicate.steamLastSeenMinutes;if(primary.nintendoLastSeenMinutes==null&&duplicate.nintendoLastSeenMinutes!=null)primary.nintendoLastSeenMinutes=duplicate.nintendoLastSeenMinutes;if(!primary.backloggdGameId&&duplicate.backloggdGameId){primary.backloggdGameId=duplicate.backloggdGameId;primary.backloggdUrl=duplicate.backloggdUrl;primary.backloggdCover=duplicate.backloggdCover;}if((duplicate.rawgId&&!primary.rawgId)||(!primary.cover&&duplicate.cover)) {primary.cover=duplicate.cover;primary.rawgId=duplicate.rawgId||primary.rawgId;}if(!primary.rating&&duplicate.rating)primary.rating=duplicate.rating;if(primary.status==='Backlog'&&duplicate.status&&duplicate.status!=='Backlog')primary.status=duplicate.status;primary.playtime=separateEditions?Number(primary.playtime||0)+Number(duplicate.playtime||0):Math.max(Number(primary.playtime||0),Number(duplicate.playtime||0));primary.lastPlayed=Math.max(Number(primary.lastPlayed||0),Number(duplicate.lastPlayed||0))||null;const sessions=[...(primary.sessions||[]),...(duplicate.sessions||[])];const sessionKeys=new Set();primary.sessions=sessions.filter(session=>{const key=`${session.start||0}:${session.end||0}:${session.source||''}`;if(sessionKeys.has(key))return false;sessionKeys.add(key);return true;}).sort((a,b)=>(a.start||0)-(b.start||0));const history=[...(primary.history||[]),...(duplicate.history||[])];const historyKeys=new Set();primary.history=history.filter(event=>{const key=event.id||`${event.kind}:${event.at}:${event.source||''}`;if(historyKeys.has(key))return false;historyKeys.add(key);return true;}).sort((a,b)=>(a.at||0)-(b.at||0));if(!primary.review?.markdown&&duplicate.review?.markdown)primary.review={...duplicate.review};else if(primary.review?.markdown&&duplicate.review?.markdown&&primary.review.markdown!==duplicate.review.markdown)primary.review={markdown:`${primary.review.markdown}\n\n---\n\n${duplicate.review.markdown}`,public:false,updatedAt:Date.now()};return primary;}
-function mergeDuplicateGames(){const before=games.map(game=>JSON.parse(JSON.stringify(game)));const bucket=new Map();const merged=[];games.forEach(game=>{const key=normalizeBackloggdTitle(game.title);if(!key){merged.push(game);return;}const primary=bucket.get(key);if(!primary){bucket.set(key,game);merged.push(game);return;}addGameHistory(primary,'merge',{title:game.title},'library');mergeGameRecord(primary,game);});if(merged.length!==games.length){games=merged;localStorage.setItem(profileStorageKey('gv-last-merge-backup'),JSON.stringify(before));const undo=document.getElementById('undo-merge-btn');if(undo)undo.disabled=false;}}
 function restoreLastMerge(){try{const raw=localStorage.getItem(profileStorageKey('gv-last-merge-backup'));if(!raw)return false;const restored=JSON.parse(raw);if(!Array.isArray(restored))return false;games=restored;localStorage.removeItem(profileStorageKey('gv-last-merge-backup'));skipMergeOnce=true;save();pushToFb();buildFilterBar();renderGrid();updateStats();const undo=document.getElementById('undo-merge-btn');if(undo)undo.disabled=true;return true;}catch(error){console.warn('[Merge] Could not restore backup',error);return false;}}
 function getDuplicateGroups(){const groups=new Map();games.forEach(game=>{const key=normalizeBackloggdTitle(game.title);if(!key)return;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(game);});return [...groups.values()].filter(group=>group.length>1);}
 function mergeDuplicateGroup(group){if(!Array.isArray(group)||group.length<2)return;localStorage.setItem(profileStorageKey('gv-last-merge-backup'),JSON.stringify(games));const primary=group[0];group.slice(1).forEach(duplicate=>{addGameHistory(primary,'merge',{title:duplicate.title},'library');preserveManualMergeFields(primary,duplicate);mergeGameRecord(primary,duplicate);games=games.filter(game=>game!==duplicate);});save();pushToFb();buildFilterBar();renderGrid();updateStats();const undo=document.getElementById('undo-merge-btn');if(undo)undo.disabled=false;renderDuplicateGroups();}
@@ -2575,13 +2658,14 @@ document.getElementById('backlog-import-skip').onclick=()=>document.getElementBy
 function mergeSteamPlaytime(game,source,wasSteamLinked){return steamUtils.mergeSteamPlaytime(game,source,wasSteamLinked);}
 document.getElementById('backlog-import-add').onclick=()=>{const rows=[...document.querySelectorAll('#backlog-import-list .backlog-import-row')];let added=0,merged=0;rows.forEach(row=>{const checkbox=row.querySelector('input[type="checkbox"]');if(!checkbox?.checked)return;const appId=Number(checkbox.dataset.appid);const source=backlogImportGames.find(game=>game.appId===appId);if(!source)return;const sourceTitle=String(source.title||'');const canMatchTitle=sourceTitle&&!/^Steam game #\d+$/i.test(sourceTitle);const titleKey=canMatchTitle?normalizeBackloggdTitle(sourceTitle):'';const existing=games.find(game=>Number(game.steamAppId)===appId||(titleKey&&normalizeBackloggdTitle(game.title)===titleKey));const selectedStatus=row.querySelector('select')?.value||'Backlog';if(existing){const wasSteamLinked=Boolean(existing.steamAppId);existing.steamAppId=appId;existing.steamLastSeenMinutes=existing.steamLastSeenMinutes===undefined&&wasSteamLinked?Number(source.minutes||0):existing.steamLastSeenMinutes;existing.platforms=Array.isArray(existing.platforms)?existing.platforms:['PC'];if(!existing.platforms.includes('PC'))existing.platforms.push('PC');addGameSource(existing,{type:'steam',id:String(appId),platform:'PC'});if(!existing.cover&&source.cover)existing.cover=source.cover;mergeSteamPlaytime(existing,source,wasSteamLinked);if(existing.status!==selectedStatus){const previous=existing.status;existing.status=selectedStatus;addGameHistory(existing,'status',{from:previous,to:selectedStatus},'Steam Import');}addGameHistory(existing,'import',null,'Steam Import');merged++;return;}const now=Date.now();const created={id:uid(),title:sourceTitle||`Steam game #${appId}`,status:selectedStatus,platform:'PC',platforms:['PC'],cover:source.cover||null,notes:null,genres:[],tags:['Steam Import'],rating:null,steamAppId:appId,steamLastSeenMinutes:Number.isFinite(Number(source.minutes))?Number(source.minutes):null,sources:[{type:'steam',id:String(appId),platform:'PC'}],playtime:Math.max(0,Number(source.minutes)||0)*60000,sessions:[],lastPlayed:null,added:now};games.unshift(created);addGameHistory(created,'added',null,'Steam Import',now);added++;});if(added||merged){save();pushToFb();buildFilterBar();renderGrid();updateStats();}document.getElementById('backlog-import-modal').classList.add('hidden');};
 ['game-modal','detail-modal','time-modal','refetch-modal','backlog-import-modal','backloggd-import-modal','steam-discovered-modal','settings-modal','steam-onboarding-modal','add-source-modal','sync-conflict-modal'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target===e.currentTarget){if(id==='sync-conflict-modal')return;else if(id==='settings-modal')settingsUi.close();else if(id==='add-source-modal')closeAddSourceModal();else if(id==='detail-modal')closeDetail();else if(id==='game-modal')closeModal();else if(id==='time-modal'){e.currentTarget.classList.add('hidden');closeDetail();}else e.currentTarget.classList.add('hidden');}}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('quick-status-menu')){closeQuickStatusMenu();return;}if(!document.getElementById('sync-conflict-modal').classList.contains('hidden'))return;if(!document.getElementById('random-modal').classList.contains('hidden')){closeRandomBacklog();return;}if(!document.getElementById('settings-modal').classList.contains('hidden')){settingsUi.close();return;}if(!document.getElementById('add-source-modal').classList.contains('hidden')){closeAddSourceModal();return;}if(!document.getElementById('game-modal').classList.contains('hidden')){closeModal();return;}if(!document.getElementById('time-modal').classList.contains('hidden')){document.getElementById('time-modal').classList.add('hidden');closeDetail();return;}if(!document.getElementById('detail-modal').classList.contains('hidden')){closeDetail();return;}['refetch-modal','backlog-import-modal','backloggd-import-modal','steam-discovered-modal','steam-onboarding-modal'].forEach(id=>document.getElementById(id).classList.add('hidden'));});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('quick-status-menu')){closeQuickStatusMenu();return;}if(!document.getElementById('sync-conflict-modal').classList.contains('hidden'))return;if(!document.getElementById('qr-modal').classList.contains('hidden')){closeProfileQr();return;}if(!document.getElementById('random-modal').classList.contains('hidden')){closeRandomBacklog();return;}if(!document.getElementById('settings-modal').classList.contains('hidden')){settingsUi.close();return;}if(!document.getElementById('add-source-modal').classList.contains('hidden')){closeAddSourceModal();return;}if(!document.getElementById('game-modal').classList.contains('hidden')){closeModal();return;}if(!document.getElementById('time-modal').classList.contains('hidden')){document.getElementById('time-modal').classList.add('hidden');closeDetail();return;}if(!document.getElementById('detail-modal').classList.contains('hidden')){closeDetail();return;}['refetch-modal','backlog-import-modal','backloggd-import-modal','steam-discovered-modal','steam-onboarding-modal'].forEach(id=>document.getElementById(id).classList.add('hidden'));});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&activeGameId&&activeStart){clearInterval(timerInterval);tickTimer();timerInterval=setInterval(tickTimer,500);} });
 window.addEventListener('beforeunload',()=>{if(activeGameId)stopTimer(false);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&nintendoPendingNotice.length){showNintendoToast(nintendoPendingNotice);nintendoPendingNotice=[];localStorage.removeItem(profileStorageKey('gv-nintendo-pending-notice-v1'));}});
 
 // INIT
 captureInterruptedSession();
+document.querySelectorAll('.filter-tab').forEach(button=>button.classList.toggle('active',button.dataset.filter===filter));
 buildFilterBar(); updateSessionBar(); updateStats(); renderGrid();
 perfMetrics.record('initialReady',performance.now(),games.length);
 
@@ -2600,6 +2684,21 @@ document.getElementById('auth-reset-btn').onclick=resetAuthPassword;
 document.getElementById('sync-badge')?.addEventListener('click',openStatsReport);
 document.getElementById('public-recap-toggle')?.addEventListener('change',async event=>{if(!currentUser)return;localStorage.setItem(profileStorageKey('gv-public-recap-v1'),event.target.checked?'1':'0');try{await publishStatsDashboard();if(!event.target.checked){localStorage.setItem(profileStorageKey('gv-public-library-v1'),'0');updateProfileUI();}}catch(error){console.warn('[Privacy] Could not update public recap:',error);event.target.checked=!event.target.checked;localStorage.setItem(profileStorageKey('gv-public-recap-v1'),event.target.checked?'1':'0');}});
 document.getElementById('public-library-toggle')?.addEventListener('change',async event=>{if(!currentUser)return;const enabled=event.target.checked;if(enabled&&localStorage.getItem(profileStorageKey('gv-public-recap-v1'))==='0'){event.target.checked=false;return;}localStorage.setItem(profileStorageKey('gv-public-library-v1'),enabled?'1':'0');try{await publishStatsDashboard(undefined,games,{forceLibraryChoice:true});}catch(error){console.warn('[Privacy] Could not update public library:',error);event.target.checked=!enabled;localStorage.setItem(profileStorageKey('gv-public-library-v1'),event.target.checked?'1':'0');}});
+// The profile link as a QR code: a friend points a phone at the screen.
+let qrOpener=null;
+function openProfileQr(){
+  if(!currentUser){showAuthError(t('Увійди в PRG Account, щоб отримати персональне посилання.'));showLogin();return;}
+  const url=currentUser.uid===PRG_OWNER_UID?`https://${PRG_SITE_HOST}/`:`https://${PRG_SITE_HOST}/?u=${encodeURIComponent(currentUser.uid)}`;
+  qrOpener=document.activeElement;
+  document.getElementById('qr-code').replaceChildren(window.PRGQr.svg(url,t('QR-код твоєї бібліотеки')));
+  document.getElementById('qr-link').textContent=url;
+  document.getElementById('qr-modal').classList.remove('hidden');
+  document.getElementById('qr-close').focus({preventScroll:true});
+}
+function closeProfileQr(){document.getElementById('qr-modal').classList.add('hidden');qrOpener?.focus?.({preventScroll:true});qrOpener=null;}
+document.getElementById('profile-qr-btn').onclick=openProfileQr;
+document.getElementById('qr-close').onclick=closeProfileQr;
+document.getElementById('qr-modal').addEventListener('click',event=>{if(event.target===event.currentTarget)closeProfileQr();});
 document.getElementById('copy-profile-link-btn').onclick=async()=>{if(!currentUser){showAuthError('Увійди в PRG Account, щоб отримати персональне посилання.');showLogin();return;}const url=`https://${PRG_SITE_HOST}/?u=${currentUser.uid}`;try{await navigator.clipboard.writeText(url);document.getElementById('profile-link').textContent='Посилання скопійовано';}catch{document.getElementById('profile-link').textContent=url;}};
 document.getElementById('clear-local-data-btn')?.addEventListener('click',()=>{if(!currentUser||!confirm('Очистити локальну копію бібліотеки на цьому ПК? Хмарні дані залишаться.'))return;games=[];localStorage.removeItem(profileStorageKey('gv-games'));localStorage.removeItem(profileStorageKey('gv-local-ts'));localStorage.removeItem(syncBaseKey());syncState.clearDirty();clearPendingLibrarySync();renderLocalLibrary();});
 document.getElementById('delete-cloud-data-btn')?.addEventListener('click',async event=>{

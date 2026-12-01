@@ -17,7 +17,8 @@
     "prebuild": "npm run build:renderer",
     "build": "electron-builder --win --x64",
     "prebuild:mac": "npm run build:renderer",
-    "build:mac": "electron-builder --mac --universal"
+    "build:mac": "electron-builder --mac --universal",
+    "lint:js": "eslint src server netlify web-dashboard scripts"
   },
   "build": {
     "appId": "com.prgtracker.launcher",
@@ -61,21 +62,28 @@
     "files": [
       "src/**/*",
       "assets/**/*",
-      "web-dashboard/review-markdown.js"
+      "web-dashboard/review-markdown.js",
+      "web-dashboard/qr.js",
+      "web-dashboard/recap-image.js"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "uk"
     ]
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
-    "electron": "44.9.0",
+    "electron": "44.11.6",
     "electron-builder": "26.15.3",
     "esbuild": "^0.25.12",
+    "eslint": "^9.39.0",
+    "firebase": "13.0.0",
     "firebase-tools": "15.34.0",
     "markdownlint-cli2": "^0.23.3",
     "playwright-core": "^1.64.0"
   },
   "dependencies": {
-    "electron-updater": "^6.8.9",
-    "firebase": "13.0.0"
+    "electron-updater": "^6.8.11"
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.6"

@@ -63,6 +63,9 @@ jobs:
         env:
           FIREBASE_TOOLS_DISABLE_UPDATE_CHECK: 'true'
 
+      - name: Lint JavaScript
+        run: npm run lint:js
+
       - name: Lint Markdown
         run: npm run lint:md
 

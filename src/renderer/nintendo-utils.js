@@ -133,6 +133,59 @@
     return { changed, updated };
   }
 
+  // The card a play-activity record belongs to, or null.
+  function matchGame(games, item) {
+    const key = editionKey(item.title);
+    const game = games.find(entry => ownsTitle(entry, item.id)) || games.find(entry => {
+      const entryKey = editionKey(entry.title);
+      const external = entry.backloggdGameId || entry.sources?.some(source => source.type === 'backloggd' || source.type === 'nintendo');
+      return (external || entry.tags?.includes('Nintendo Sync') || entry.platform?.startsWith('Nintendo')) && entryKey && key && (entryKey === key || entryKey.includes(key) || key.includes(entryKey));
+    }) || null;
+    // A card already linked to another Nintendo title takes this one only
+    // as another edition of the same game (equal names once the edition is
+    // stripped); a merely similar name is offered as a new game instead.
+    if (game && game.nintendoTitleId && !ownsTitle(game, item.id) && editionKey(game.title) !== key) return null;
+    return game;
+  }
+
+  // Add-on content and entries that were never played are not new games.
+  function isOfferable(item) {
+    const raw = item.raw || {};
+    const kind = [raw.type, raw.contentType, raw.content_type, raw.titleType, raw.applicationType, raw.title?.type].filter(value => typeof value === 'string').join(' ');
+    if (/dlc|add[-_ ]?on|\baoc\b|downloadable[-_ ]?content/i.test(kind)) return false;
+    return item.minutes > 0 || Boolean(item.lastPlayedAt);
+  }
+
+  // Why each record is or is not counted, for the settings' check.
+  function diagnose(items, games, ignoredIds = new Set()) {
+    return items.map(item => {
+      const game = matchGame(games, item);
+      if (game) return { item, state: ownsTitle(game, item.id) ? 'linked' : 'matches', game };
+      if (ignoredIds.has(item.id)) return { item, state: 'ignored', game: null };
+      if (!isOfferable(item)) return { item, state: 'addon', game: null };
+      const key = editionKey(item.title);
+      const similar = key ? games.find(entry => { const other = editionKey(entry.title); return other && (other === key || other.includes(key) || key.includes(other)); }) : null;
+      return { item, state: similar ? 'unlinked' : 'new', game: similar || null };
+    });
+  }
+
+  // Links a record to a card the user chose. The time so far is added only
+  // when asked for: a card may already hold it from another source.
+  function linkTitle(game, item, { addTime = false, now = Date.now() } = {}) {
+    if (!game || !item?.id || ownsTitle(game, item.id)) return false;
+    const track = nintendoTrack(game, item.id);
+    const playedAt = Date.parse(item.lastPlayedAt || '');
+    track.set('minutes', Math.max(0, Number(item.minutes) || 0));
+    track.set('playedAt', Number.isFinite(playedAt) ? playedAt : null);
+    track.set('daily', extractNintendoDaily(item.raw).map(day => day.key));
+    track.set('sync', now);
+    if (addTime && item.minutes > 0) {
+      game.playtime = Math.max(0, Number(game.playtime || 0)) + item.minutes * 60000;
+      if (Number.isFinite(playedAt)) game.lastPlayed = Math.max(Number(game.lastPlayed || 0), playedAt);
+    }
+    return true;
+  }
+
   // Merging two cards of different Nintendo titles keeps the second title's
   // sync state, so its later play is still counted once. Returns true when
   // the cards were different titles, whose times then add up.
@@ -151,5 +204,5 @@
     return true;
   }
 
-  global.createNintendoUtils = () => ({ normalizeNintendoHistory, extractNintendoDaily, editionKey, ownsTitle, applyNintendoItem, mergeNintendoEditions });
+  global.createNintendoUtils = () => ({ normalizeNintendoHistory, extractNintendoDaily, editionKey, ownsTitle, matchGame, isOfferable, diagnose, linkTitle, applyNintendoItem, mergeNintendoEditions });
 })(window);

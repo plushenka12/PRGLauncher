@@ -1,7 +1,7 @@
 // Mini-tab page script: player view, installed games and the daily Wrapped.
   const TEXT = {
     uk: {
-      playing: 'Зараз граю', last: 'Остання гра', play: 'Грати', stop: 'Завершити сесію', open: 'Відкрити лаунчер', monitorToConsole: 'Монітор → Switch (HDMI)', monitorToPc: 'Монітор → ПК', setup: 'Налаштувати Switch на моніторі', hide: 'Сховати міні-таб (повернути — у треї або в налаштуваннях лаунчера)', switchBusy: 'Монітор ще перемикається…', switchFailed: 'Монітор не перемкнувся — перевір DDC/CI у його меню', launch: 'Запустити', installed: 'Встановлені',
+      playing: 'Зараз граю', last: 'Остання гра', play: 'Грати', stop: 'Завершити сесію', open: 'Відкрити лаунчер', onSwitch: (h, m) => `Switch · ${h ? `${h} год ` : ''}${m} хв`, monitorToConsole: 'Монітор → Switch (HDMI)', monitorToPc: 'Монітор → ПК', setup: 'Налаштувати Switch на моніторі', hide: 'Сховати міні-таб (повернути — у треї або в налаштуваннях лаунчера)', switchBusy: 'Монітор ще перемикається…', switchFailed: 'Монітор не перемкнувся — перевір DDC/CI у його меню', launch: 'Запустити', installed: 'Встановлені',
       never: 'Ще не запускали', today: 'Сьогодні', yesterday: 'Вчора', days: n => `${n} дн. тому`, weeks: n => `${n} тиж. тому`, months: n => `${n} міс. тому`,
       h: n => `${n} год`, m: n => `${n} хв`, playedSuffix: ' зіграно',
       main: 'сюжет', extra: 'сюжет + додатково', full: '100%', next: (name, d) => `${name} ~${d}`, beyond: d => `більше за 100% (~${d})`,
@@ -10,7 +10,7 @@
       sessionDone: 'Сесію завершено', total: d => `разом ${d}`, ofHltb: n => `${n}% від HLTB Main Story`,
     },
     en: {
-      playing: 'Now playing', last: 'Last played', play: 'Play', stop: 'End session', open: 'Open launcher', monitorToConsole: 'Monitor → Switch (HDMI)', monitorToPc: 'Monitor → PC', setup: 'Set up the Switch on the monitor', hide: 'Hide the mini-tab (bring it back from the tray or the launcher settings)', switchBusy: 'The monitor is still switching…', switchFailed: 'The monitor did not switch — check DDC/CI in its menu', launch: 'Launch', installed: 'Installed',
+      playing: 'Now playing', last: 'Last played', play: 'Play', stop: 'End session', open: 'Open launcher', onSwitch: (h, m) => `Switch · ${h ? `${h} h ` : ''}${m} min`, monitorToConsole: 'Monitor → Switch (HDMI)', monitorToPc: 'Monitor → PC', setup: 'Set up the Switch on the monitor', hide: 'Hide the mini-tab (bring it back from the tray or the launcher settings)', switchBusy: 'The monitor is still switching…', switchFailed: 'The monitor did not switch — check DDC/CI in its menu', launch: 'Launch', installed: 'Installed',
       never: 'Not played yet', today: 'Today', yesterday: 'Yesterday', days: n => `${n} days ago`, weeks: n => `${n} weeks ago`, months: n => `${n} months ago`,
       h: n => `${n} h`, m: n => `${n} min`, playedSuffix: ' played',
       main: 'main story', extra: 'main + extras', full: 'completionist', next: (name, d) => `${name} ~${d}`, beyond: d => `past completionist (~${d})`,
@@ -201,7 +201,8 @@
     const all = Array.isArray(state.games) ? state.games : [];
     const hero = heroGame();
     const games = all.filter(game => game.id !== hero?.id);
-    $('count').textContent = all.length ? x.games(all.length) : '';
+    const onSwitch = state.monitorMode === 'console' && state.consoleSince ? Math.max(0, Math.floor((Date.now() - state.consoleSince) / 60000)) : -1;
+    $('count').textContent = onSwitch >= 0 ? x.onSwitch(Math.floor(onSwitch / 60), onSwitch % 60) : all.length ? x.games(all.length) : '';
     const key = JSON.stringify([new Date().toDateString(), state.lang, state.signedIn, state.active, state.gameId, all]);
     if (key === listKey) return;
     listKey = key;
@@ -450,6 +451,7 @@
     doneTimer = setTimeout(hide, 9000);
   }
 
+  setInterval(() => { if (state.monitorMode === 'console' && state.consoleSince) render(); }, 60000);
   window.launcher?.onMiniState?.(next => {
     state = { ...state, ...next };
     applyTheme(next.theme);

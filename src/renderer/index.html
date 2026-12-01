@@ -129,9 +129,9 @@
 </div>
 
 <div class="modal-overlay hidden" id="steam-onboarding-modal">
-  <div class="modal steam-onboarding">
+  <div class="modal steam-onboarding" role="dialog" aria-modal="true" aria-labelledby="steam-onboarding-modal-title">
     <div class="steam-onboarding-icon">🎮</div>
-    <div class="modal-title">Підключимо твою Steam-бібліотеку</div>
+    <div id="steam-onboarding-modal-title" class="modal-title">Підключимо твою Steam-бібліотеку</div>
     <p class="steam-onboarding-copy">Це новий PRG Account. Встав посилання на Steam-профіль, щоб завантажити всю бібліотеку і вибрати ігри для PRGLauncher.</p>
     <label class="form-label" for="steam-onboarding-url" style="text-align:left">Посилання на Steam-профіль</label>
     <input class="form-input" id="steam-onboarding-url" placeholder="https://steamcommunity.com/id/твій-профіль" autocomplete="off">
@@ -175,7 +175,7 @@
       </div>
       <section class="settings-pane active" role="tabpanel" id="settings-pane-general" aria-labelledby="settings-tab-general" data-settings-pane="general">
       <div class="settings-section-title">PRG Account</div>
-    <div class="settings-data-row"><div><div class="settings-data-title" id="profile-email-label">PRG Account не підключено</div><div class="nintendo-manual-help" id="profile-link">Увійди, щоб створити персональне посилання</div></div><div class="settings-data-actions"><button class="btn btn-ghost btn-sm" id="copy-profile-link-btn">Копіювати сайт</button><button class="btn btn-danger btn-sm" id="sign-out-btn">Вийти</button></div></div>
+    <div class="settings-data-row"><div><div class="settings-data-title" id="profile-email-label">PRG Account не підключено</div><div class="nintendo-manual-help" id="profile-link">Увійди, щоб створити персональне посилання</div></div><div class="settings-data-actions"><button class="btn btn-ghost btn-sm" id="profile-qr-btn" type="button">QR-код</button><button class="btn btn-ghost btn-sm" id="copy-profile-link-btn">Копіювати сайт</button><button class="btn btn-danger btn-sm" id="sign-out-btn">Вийти</button></div></div>
       <div class="settings-data-row"><div><div class="settings-data-title">Публічний PRG Recap</div><div class="nintendo-manual-help">Дозволяє сайту показувати агреговану статистику за твоїм персональним посиланням.</div></div><label class="settings-switch"><input type="checkbox" id="public-recap-toggle" checked><span>Показувати</span></label></div>
       <div class="settings-data-row"><div><div class="settings-data-title">Публічна бібліотека</div><div class="nintendo-manual-help">Окремий дозвіл для гостьового сайту: назви, обкладинки, статуси, платформи, оцінки, загальний час і кількість сесій. Приватні нотатки та шляхи запуску не передаються. Потрібен увімкнений публічний Recap.</div></div><label class="settings-switch"><input type="checkbox" id="public-library-toggle"><span>Показувати</span></label></div>
       <div class="settings-section-title">Міні-таб</div>
@@ -235,9 +235,10 @@
             <div class="integration-actions"><button class="btn btn-primary" id="nintendo-connect-btn">Підключити Nintendo Account</button><button class="btn btn-ghost btn-sm" id="nintendo-sync-now-btn">Синхронізувати зараз</button></div>
             <div class="nintendo-last-sync" id="nintendo-last-sync">Остання синхронізація: ще не виконувалась</div>
             <div id="nintendo-history-preview" class="nintendo-history-preview hidden"></div>
+            <div id="nintendo-check" class="nintendo-check" hidden></div>
             <details class="integration-advanced"><summary>Налаштування Nintendo</summary><div class="integration-advanced-body">
               <div class="settings-sync-options"><label>Автосинхронізація <input type="checkbox" id="nintendo-auto-sync" checked></label><label>Інтервал <select id="nintendo-sync-interval" class="filter-select"><option value="15">15 хв</option><option value="30" selected>30 хв</option><option value="60">60 хв</option></select></label></div>
-              <div class="integration-actions"><button class="btn btn-ghost btn-sm" id="nintendo-full-sync-btn">Запросити весь список</button><button class="btn btn-ghost btn-sm" id="nintendo-covers-btn">Підтягнути обкладинки для Nintendo-ігор</button></div>
+              <div class="integration-actions"><button class="btn btn-ghost btn-sm" id="nintendo-check-btn">Чому не синхронізувалось?</button><button class="btn btn-ghost btn-sm" id="nintendo-full-sync-btn">Запросити весь список</button><button class="btn btn-ghost btn-sm" id="nintendo-covers-btn">Підтягнути обкладинки для Nintendo-ігор</button></div>
               <div class="nintendo-manual-auth"><div class="nintendo-manual-title">Якщо кнопка Nintendo не повертає в лаунчер</div><div class="nintendo-manual-help">Скопіюй адресу кнопки вибору користувача у вікні Nintendo та встав URL нижче.</div><input class="form-input" id="nintendo-callback-input" placeholder="npf...://auth#..."><button class="btn btn-ghost btn-sm" id="nintendo-callback-btn">Завершити авторизацію з URL</button></div>
               <div class="integration-actions"><button class="btn btn-danger btn-sm" id="nintendo-disconnect-btn">Від’єднати Nintendo Account</button></div>
             </div></details>
@@ -315,7 +316,7 @@
 </main>
 
 <div class="modal-overlay hidden" id="backlog-import-modal">
-  <div class="modal" style="max-width:620px">
+  <div class="modal" style="max-width:620px" role="dialog" aria-modal="true" aria-labelledby="backlog-import-title">
     <div class="modal-title" id="backlog-import-title">Нові ігри у BACKLOG</div>
     <p style="font-size:13px;color:var(--text2);margin:-.7rem 0 1rem">Обери ігри та статус для імпорту в PRGLauncher.</p>
     <div class="backlog-import-toolbar">
@@ -341,8 +342,8 @@
 </div>
 
 <div class="modal-overlay hidden" id="steam-discovered-modal">
-  <div class="modal" style="max-width:440px">
-    <div class="modal-title">Нова гра у Steam</div>
+  <div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="steam-discovered-modal-title">
+    <div id="steam-discovered-modal-title" class="modal-title">Нова гра у Steam</div>
     <p style="font-size:13px;color:var(--text2);line-height:1.55">PRGLauncher помітив, що ти запустив гру, якої ще немає у бібліотеці.</p>
     <div class="steam-discovered-preview"><img class="steam-discovered-cover" id="steam-discovered-cover" alt=""><div class="steam-discovered-info"><div class="steam-setup-game" id="steam-discovered-title">—</div><div class="steam-discovered-time" id="steam-discovered-time">Попередній час: перевіряємо Steam…</div></div></div>
     <label class="form-label" for="steam-discovered-status">Статус гри</label><select class="form-select" id="steam-discovered-status"><option value="Playing">Playing</option><option value="Backlog">Backlog</option><option value="Completed">Completed</option><option value="QuickPlay">Quick Play</option></select>
@@ -355,7 +356,7 @@
 </div>
 
 <div class="modal-overlay hidden" id="backloggd-import-modal">
-  <div class="modal" style="max-width:980px">
+  <div class="modal" style="max-width:980px" role="dialog" aria-modal="true" aria-labelledby="backloggd-import-title">
     <div class="modal-title" id="backloggd-import-title">Імпорт Backloggd</div>
     <p style="font-size:13px;color:var(--text2);margin:-.7rem 0 1rem">Переглянь публічний профіль, вибери ігри та задай їм статус у PRGLauncher.</p>
     <div class="backloggd-import-status" id="backloggd-import-status">Встав URL профілю, щоб почати.</div>
@@ -368,6 +369,15 @@
 </div>
 
 <!-- REFETCH MODAL -->
+<div class="modal-overlay hidden" id="qr-modal">
+  <div class="modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-title" id="qr-title">Наведи камеру телефону</div>
+    <div class="qr-code" id="qr-code"></div>
+    <p class="qr-link" id="qr-link"></p>
+    <button class="btn btn-ghost" id="qr-close" type="button">Закрити</button>
+  </div>
+</div>
+
 <div class="modal-overlay hidden" id="random-modal">
   <div class="modal random-modal" role="dialog" aria-modal="true" aria-labelledby="random-title">
     <div class="random-label" id="random-label">Випадкова гра з беклогу</div>
@@ -378,8 +388,8 @@
 </div>
 
 <div class="modal-overlay hidden" id="refetch-modal">
-  <div class="modal" style="max-width:440px">
-    <div class="modal-title">Оновлення тегів</div>
+  <div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="refetch-modal-title">
+    <div id="refetch-modal-title" class="modal-title">Оновлення тегів</div>
     <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.6">Буде зроблено запит до RAWG для кожної гри і оновлено жанри та теги англійською. Процес може зайняти хвилину для великої бібліотеки.</p>
     <div id="refetch-progress" style="display:none;margin-bottom:1rem">
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px">
@@ -400,7 +410,7 @@
 
 <!-- ADD/EDIT MODAL -->
 <div class="modal-overlay hidden" id="game-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-title" id="modal-title">Add Game</div>
     <div class="form-group">
       <label class="form-label">Search on RAWG</label>
@@ -428,7 +438,7 @@
     </div>
     <div class="form-group">
       <label class="form-label">Year added</label>
-      <select class="form-select" id="f-year"></select>
+      <select class="form-select" id="f-year" aria-label="Рік"></select>
     </div>
     <div class="form-group">
       <label class="form-label">Platform</label>
@@ -446,7 +456,7 @@
     </div>
     <div class="form-group" id="local-executable-group" style="display:none">
       <label class="form-label">Виконуваний файл</label>
-      <div style="display:flex;gap:8px"><input class="form-input" id="f-executable" type="text" readonly><button class="btn btn-ghost btn-sm" id="f-executable-choose" type="button">Змінити</button></div>
+      <div style="display:flex;gap:8px"><input class="form-input" id="f-executable" aria-label="Виконуваний файл" type="text" readonly><button class="btn btn-ghost btn-sm" id="f-executable-choose" type="button">Змінити</button></div>
       <label class="form-label" for="f-working-directory" style="margin-top:10px">Робоча папка <span style="color:var(--text3);font-weight:400">— необов’язково</span></label>
       <input class="form-input" id="f-working-directory" type="text" placeholder="За замовчуванням — папка гри">
       <label class="form-label" for="f-launch-arguments" style="margin-top:10px">Параметри запуску <span style="color:var(--text3);font-weight:400">— необов’язково</span></label>
@@ -581,7 +591,7 @@
 
 <!-- TIME EDITOR MODAL -->
 <div class="modal-overlay hidden" id="time-modal">
-  <div class="modal" style="max-width:560px">
+  <div class="modal" style="max-width:560px" role="dialog" aria-modal="true" aria-labelledby="time-modal-title">
     <div class="modal-title" id="time-modal-title">Edit Time</div>
 
     <!-- TOTAL TIME EDITOR -->
@@ -610,7 +620,7 @@
       <div class="add-session-row">
         <div>
           <div class="form-label" style="font-size:11px">Дата</div>
-          <input class="form-input" type="date" id="as-date">
+          <input class="form-input" type="date" id="as-date" aria-label="Дата">
         </div>
         <div>
           <div class="form-label" style="font-size:11px">Год</div>
@@ -649,6 +659,8 @@
 <script src="./ui-import-modal.js"></script>
 <script src="./ui-game-history.js"></script>
 <script src="../../web-dashboard/review-markdown.js"></script>
+<script src="../../web-dashboard/qr.js"></script>
+<script src="../../web-dashboard/recap-image.js"></script>
 <script src="./schema-migrations.js"></script>
 <script src="./canonical-model.js"></script>
 <script src="./recap-utils.js"></script>

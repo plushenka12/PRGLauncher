@@ -133,9 +133,12 @@
     if (index >= 0 && ($('library-detail').hidden || state.selected !== id)) openDetail(index, null, { push: false });
   }
   function toast(text) { const node = $('prg-toast'); node.textContent = text; node.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => { node.hidden = true; }, 2600); }
-  async function share(title, hash = '') {
+  function shareUrl(hash = '') {
     const u = new URLSearchParams(location.search).get('u');
-    const url = `${location.origin}/${u && u !== OWNER ? `?u=${encodeURIComponent(u)}` : ''}${hash}`;
+    return `${location.origin}/${u && u !== OWNER ? `?u=${encodeURIComponent(u)}` : ''}${hash}`;
+  }
+  async function share(title, hash = '') {
+    const url = shareUrl(hash);
     try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (error) { if (error?.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); toast('Посилання скопійовано'); } catch { toast(url); }
   }
@@ -157,6 +160,13 @@
     });
     for (const id of ['library-games', 'library-now-row']) $(id).addEventListener('click', event => { const button = event.target.closest('[data-game]'); if (button) openDetail(Number(button.dataset.game), button); });
     document.addEventListener('error', event => { const image = event.target; if (image?.dataset?.full) { image.src = image.dataset.full; delete image.dataset.full; } }, true);
+    // Friends choose what the owner plays next.
+    $('library-random').addEventListener('click', event => {
+      const pool = state.games.map((game, index) => ({ game, index })).filter(({ game, index }) => game.status === 'Backlog' && index !== state.lastRandom && (state.platform === 'all' || game.platform === state.platform || game.platforms.includes(state.platform)));
+      if (!pool.length) { toast('У беклозі немає ігор для цього вибору'); return; }
+      state.lastRandom = pool[Math.floor(Math.random() * pool.length)].index;
+      openDetail(state.lastRandom, event.currentTarget);
+    });
     $('library-share-game').addEventListener('click', () => { const game = state.games[state.selectedIndex]; if (game) share(game.title, game.gameId ? `#game=${encodeURIComponent(game.gameId)}` : ''); });
     global.addEventListener('popstate', syncHash);
     global.addEventListener('hashchange', syncHash);
@@ -188,10 +198,15 @@
   function forget() { try { localStorage.removeItem(cacheKey()); } catch {} }
   function boot() {
     const params = new URLSearchParams(location.search);
-    $('tab-share').addEventListener('click', () => share('Моя бібліотека ігор'));
+    const shareBox = $('prg-share'), closeShare = () => { shareBox.hidden = true; $('tab-share').focus({ preventScroll: true }); };
+    $('tab-share').addEventListener('click', () => { const url = shareUrl(); $('prg-share-code').replaceChildren(global.PRGQr.svg(url, 'QR-код бібліотеки')); $('prg-share-link').textContent = url; shareBox.hidden = false; $('prg-share-send').focus({ preventScroll: true }); });
+    $('prg-share-send').addEventListener('click', () => share('Моя бібліотека ігор'));
+    $('prg-share-close').addEventListener('click', closeShare);
+    shareBox.addEventListener('click', event => { if (event.target === shareBox) closeShare(); });
+    document.addEventListener('keydown', event => { if (!shareBox.hidden && event.key === 'Escape') closeShare(); });
     if (params.get('view') !== 'recap' && !params.has('year')) { const saved = recall(); if (saved) render(saved, { stale: true }); }
     if ('serviceWorker' in navigator && global.isSecureContext && !location.pathname.startsWith('/u/')) navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
   function fail() { state.dashboard = null; state.games = []; if (!$('library-detail').hidden) closeDetail(); wire(); $('library-overview').innerHTML = ''; $('library-count').textContent = ''; renderNow(); $('library-games').innerHTML = '<div class="library-empty">Бібліотека зараз недоступна. Перевір посилання або спробуй пізніше.</div>'; $('library-updated').textContent = 'Немає доступного публічного знімка'; }
-  global.PRGLibrary = { render, fail, normalizedGame, profileId, remember, recall, forget, boot };
+  global.PRGLibrary = { render, fail, normalizedGame, profileId, remember, recall, forget, boot, toast };
 })(window);

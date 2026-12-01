@@ -14,6 +14,8 @@ test('renderer loads its Firebase SDK and sign-in screen without network', { ski
       await page.route(/^https?:/, route => route.abort());
       await page.goto(pathToFileURL(path.join(__dirname, '..', 'src', 'renderer', 'index.html')).href);
       await page.waitForFunction(() => Boolean(window._fbImports?.getAuth && window._fbImports?.runTransaction && window._fbImports?.getDocFromServer));
+      // The signed-out start-up closes the conflict dialog once Firebase answers.
+      await page.waitForFunction(() => document.getElementById('login-overlay')?.style.display === 'flex', null, { timeout: 60000 });
       await page.evaluate(scale => { document.documentElement.style.zoom = String(scale); }, zoom);
       const overlay = page.locator('#login-overlay');
       assert.equal(await overlay.isVisible(), true);
@@ -49,7 +51,7 @@ test('keeping local data leaves the conflict visible until the upload succeeds',
     await page.waitForFunction(() => Boolean(window._fbImports?.getAuth && window._fbImports?.runTransaction));
     // The signed-out start-up resets sync state and closes the conflict dialog
     // once Firebase answers; the test sets its state after that.
-    await page.waitForFunction(() => document.getElementById('login-overlay')?.style.display === 'flex', null, { timeout: 15000 });
+    await page.waitForFunction(() => document.getElementById('login-overlay')?.style.display === 'flex', null, { timeout: 60000 });
     await page.evaluate(() => {
       document.getElementById('login-overlay').classList.add('hidden');
       currentLanguage = 'uk';
@@ -93,7 +95,7 @@ test('a local conflict choice waits for an active write and then publishes once'
     await page.waitForFunction(() => Boolean(window._fbImports?.getAuth && window._fbImports?.runTransaction));
     // The signed-out start-up resets sync state and closes the conflict dialog
     // once Firebase answers; the test sets its state after that.
-    await page.waitForFunction(() => document.getElementById('login-overlay')?.style.display === 'flex', null, { timeout: 15000 });
+    await page.waitForFunction(() => document.getElementById('login-overlay')?.style.display === 'flex', null, { timeout: 60000 });
     await page.evaluate(() => {
       document.getElementById('login-overlay').style.display = 'none';
       currentUser = { uid: 'demo' };

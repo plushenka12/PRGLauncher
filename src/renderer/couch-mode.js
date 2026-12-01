@@ -34,7 +34,7 @@
   }
 
   // Standard gamepad mapping: A 0, B 1, X 2, Y 3, LB 4, RB 5, Back 8, D-pad 12–15.
-  const BUTTONS = { 0: 'launch', 1: 'exit', 2: 'switch', 3: 'details', 8: 'exit', 4: 'tab-prev', 5: 'tab-next', 14: 'left', 15: 'right', 12: 'tab-prev', 13: 'tab-next' };
+  const BUTTONS = { 0: 'launch', 1: 'exit', 2: 'switch', 3: 'details', 8: 'exit', 9: 'random', 4: 'tab-prev', 5: 'tab-next', 14: 'left', 15: 'right', 12: 'tab-prev', 13: 'tab-next' };
   const REPEATS = new Set(['left', 'right']);
 
   // Turns the pad's state into actions: a press fires once, a held direction
@@ -60,7 +60,7 @@
     };
   }
 
-  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', Enter: 'launch', ' ': 'launch', Escape: 'exit', Backspace: 'exit', PageUp: 'tab-prev', PageDown: 'tab-next', ArrowUp: 'tab-prev', ArrowDown: 'tab-next', Home: 'first', End: 'last', q: 'tab-prev', e: 'tab-next', x: 'switch', y: 'details', i: 'details' };
+  const KEYS = { r: 'random', R: 'random', к: 'random', К: 'random', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'launch', ' ': 'launch', Escape: 'exit', Backspace: 'exit', PageUp: 'tab-prev', PageDown: 'tab-next', ArrowUp: 'tab-prev', ArrowDown: 'tab-next', Home: 'first', End: 'last', q: 'tab-prev', e: 'tab-next', x: 'switch', y: 'details', i: 'details' };
   const STATUSES = ['Backlog', 'Playing', 'Completed', 'QuickPlay'];
 
   function createCouchMode(options) {
@@ -244,6 +244,13 @@
       if (action === 'details') { if (game) panel = { statusIndex: Math.max(0, STATUSES.indexOf(game.status)) }; render(); return; }
       if (action === 'switch') { openSwitch(); return; }
       if (action === 'exit') { close(); return; }
+      // Start: jump to a random backlog game, never the selected one twice.
+      if (action === 'random') {
+        const pool = lists.backlog.map((_, index) => index).filter(index => state.tab !== 'backlog' || index !== state.index);
+        if (pool.length) state = { tab: 'backlog', index: pool[Math.floor(Math.random() * pool.length)] };
+        render();
+        return;
+      }
       if (action === 'launch') {
         const game = lists[state.tab][state.index];
         if (game && game.id !== getActiveId()) launch(game.id);
@@ -285,7 +292,7 @@
       const track = el('div', 'couch-track');
       track.append(el('div', 'couch-row'));
       const hints = el('div', 'couch-hints');
-      [['A', t('Грати')], ['Y', t('Деталі')], ['X', 'Switch'], ['B', t('Вийти')], ['LB RB', t('Розділи')], ['✛', t('Вибір')]].forEach(([key, label]) => { const hint = el('span'); hint.append(el('b', 'couch-key', key), document.createTextNode(label)); hints.append(hint); });
+      [['A', t('Грати')], ['Y', t('Деталі')], ['X', 'Switch'], ['B', t('Вийти')], ['Start', t('Випадкова')], ['LB RB', t('Розділи')], ['✛', t('Вибір')]].forEach(([key, label]) => { const hint = el('span'); hint.append(el('b', 'couch-key', key), document.createTextNode(label)); hints.append(hint); });
       const details = el('aside', 'couch-panel'); details.hidden = true;
       panel = null; accentFor = null;
       root.append(...backgrounds, el('div', 'couch-shade'), top, el('section', 'couch-hero'), track, hints, details);

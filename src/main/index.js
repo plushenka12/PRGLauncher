@@ -21,7 +21,7 @@ const { allowPermission } = require('./permissions')
 const { createN3dsReceiver, newCode: newN3dsCode, DEFAULT_PORT: N3DS_PORT } = require('./n3ds-receiver')
 const { parseUpload: parseN3dsUpload } = require('./n3ds-history')
 const { createFullscreenWatch } = require('./fullscreen-watch')
-const { createMonitorInput, powershellRunner, sanitizeConfig: sanitizeMonitorConfig, inputName, pcInputFor } = require('./monitor-input')
+const { createMonitorInput, powershellRunner, persistentRunner, sanitizeConfig: sanitizeMonitorConfig, inputName, pcInputFor } = require('./monitor-input')
 const { pickAccent } = require('../renderer/accent-color')
 const { fileURLToPath, pathToFileURL } = require('url')
 const { createCoverCache, MAX_BYTES: COVER_MAX_BYTES } = require('./cover-cache')
@@ -706,16 +706,6 @@ handleFromMain('steam:launchGame', async (_, appId) => {
   return { action: 'requested', appId: normalizedAppId, installed }
 })
 
-handleFromMain('steam:gameStatus', async (_, appId) => {
-  if (!appId) return { status: 'unknown' }
-  const installed = isGameInstalled(appId)
-  const inLibrary = installed || await isGameInLibrary(appId)
-  return {
-    status: installed ? 'installed' : inLibrary ? 'in_library' : 'not_owned',
-    steamPath
-  }
-})
-
 handleFromMain('steam:installStatus', async (_, appId) => {
   const normalizedAppId = String(appId || '')
   if (!/^\d+$/.test(normalizedAppId)) return { state: 'error', message: 'Invalid Steam App ID' }
@@ -1157,12 +1147,6 @@ handleFromMain('nintendo:openAuth', async () => {
   return { action: 'opened' }
 })
 
-handleFromMain('nintendo:closeAuth', () => {
-  if (nintendoAuthWindow && !nintendoAuthWindow.isDestroyed()) nintendoAuthWindow.close()
-  nintendoAuthWindow = null
-  return { action: 'closed' }
-})
-
 handleFromMain('nintendo:authStatus', async () => {
   return { connected: Boolean(loadNintendoSession()) }
 })
@@ -1341,10 +1325,6 @@ function checkForUpdatesAfterLaunch() {
   }, 3000)
 }
 
-handleFromMain('app:setSize', (_, w, h) => {
-  if (mainWindow) mainWindow.setSize(w, h, true)
-})
-
 // ── MINI-TAB ──────────────────────────────────────────────────────────────
 // A small always-on-top window that is always present: the running session's
 // timer and the installed Steam games, newest played first. It opens on the
@@ -1483,14 +1463,15 @@ handleFromMain('mini:launch', (_, gameId) => {
 // Switch button in the launcher's header, the jump list's task, couch mode's X
 // and the tray. Before each flip the monitor's input is read, so the button
 // goes the right way even after the monitor's own buttons were used.
-const monitorInput = createMonitorInput({ run: powershellRunner({ execFile }) })
+const monitorRunner = persistentRunner({ spawn, fallback: powershellRunner({ execFile }) })
+const monitorInput = createMonitorInput({ run: monitorRunner })
 const MONITOR_CONFIG_FILE = () => path.join(app.getPath('userData'), 'monitor-switch.json')
 // What the buttons show: not set up, on the PC, or on the console.
 function monitorMode(monitor = loadMonitorConfig()) {
   return monitor.monitorId ? (monitor.onConsole ? 'console' : 'pc') : null
 }
 function monitorMiniState() {
-  return { monitorMode: monitorMode() }
+  return { monitorMode: monitorMode(), consoleSince: loadMonitorConfig().consoleSince }
 }
 function loadMonitorConfig() {
   try { return sanitizeMonitorConfig(JSON.parse(fs.readFileSync(MONITOR_CONFIG_FILE(), 'utf8'))) } catch { return sanitizeMonitorConfig({}) }
@@ -1500,7 +1481,7 @@ function sendMonitorState(config) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('monitor:state', state)
 }
 function saveMonitorConfig(config) {
-  const clean = sanitizeMonitorConfig(config)
+  const clean = sanitizeMonitorConfig({ ...config, consoleSince: config.onConsole ? config.consoleSince || Date.now() : null })
   writeJsonAtomic(MONITOR_CONFIG_FILE(), clean)
   sendMiniState()
   sendMonitorState(clean)
@@ -1750,11 +1731,6 @@ ipcMain.on('mini:pause', (event) => {
   mainWindow?.webContents.send('mini:pause')
 })
 
-handleFromMain('app:quit', () => {
-  miniBar?.destroy()
-  app.quit()
-})
-
 // ── WINDOW ─────────────────────────────────────────────────────────────────
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -1905,6 +1881,7 @@ app.whenReady().then(() => {
 app.on('before-quit', () => {
   isQuitting = true
   fullscreenWatch.stop()
+  monitorRunner.stop()
   if (steamMonitorTimer) { clearInterval(steamMonitorTimer); steamMonitorTimer = null }
   stopSteamActivity()
   if (steamCollectionTimer) { clearInterval(steamCollectionTimer); steamCollectionTimer = null }
