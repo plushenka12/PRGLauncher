@@ -87,10 +87,11 @@ test('guest site shows only the published review as formatted, read-only text', 
       assert.equal(await page.locator('#library-games .library-card').count(), 1);
       await page.locator('#library-search').fill('');
       if (width === 390) {
-        await page.locator('#library-mobile-filters').click();
-        await page.locator('#library-mobile-filter-list [data-status="Completed"]').click();
+        await page.locator('#library-mobile-statuses [data-status="Completed"]').click();
         assert.equal(await page.locator('#library-games .library-card').count(), 1);
-        await page.locator('#library-mobile-filter-list [data-status="all"]').click();
+        assert.equal(await page.locator('#library-now').isVisible(), false, 'the strip belongs to the unfiltered library');
+        await page.locator('#library-mobile-statuses [data-status="all"]').click();
+        assert.equal(await page.locator('#library-now-row button').count(), 1);
       } else {
         await page.locator('#library-status-nav [data-status="Backlog"]').click();
         assert.equal(await page.locator('#library-games .library-card').count(), 1);

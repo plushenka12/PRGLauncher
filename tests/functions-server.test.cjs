@@ -57,6 +57,8 @@ test('the deployment keeps keys out of the repository and binds to localhost', (
 });
 
 test('the guest page opens the owner library without a profile id', () => {
-  const site = fs.readFileSync('web-dashboard/index.html', 'utf8');
-  assert.match(site, /profileId=params\.get\('u'\)\|\|decodeURIComponent\(location\.pathname\.match\(\/\^\\\/u\\\/\(\[\^\/\]\+\)\\\/\?\$\/\)\?\.\[1\]\|\|''\)\|\|'Qf6BCLccnvfJv5JEjROoxYlwhSv1'/);
+  const site = fs.readFileSync('web-dashboard/library.js', 'utf8');
+  assert.match(fs.readFileSync('web-dashboard/index.html', 'utf8'), /profileId=window\.PRGLibrary\.profileId\(\)/);
+  assert.match(site, /const OWNER = 'Qf6BCLccnvfJv5JEjROoxYlwhSv1'/);
+  assert.match(site, /return params\.get\('u'\)\|\|decodeURIComponent\(location\.pathname\.match\(\/\^\\\/u\\\/\(\[\^\/\]\+\)\\\/\?\$\/\)\?\.\[1\]\|\|''\)\|\|OWNER;/);
 });
