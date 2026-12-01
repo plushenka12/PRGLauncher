@@ -51,6 +51,8 @@ test('the deployment keeps keys out of the repository and binds to localhost', (
   const setup = fs.readFileSync('server/setup.sh', 'utf8');
   assert.match(setup, /RAWG_API_KEY=\\nSTEAM_WEB_API_KEY=\\n/, 'secret keys start empty');
   assert.match(setup, /chmod 600 "\$ENV_DIR\/env"/);
+  assert.match(setup, /if ! sudo test -e "\$ENV_DIR\/env"; then\r?\n\s+printf/, 'existing keys are never overwritten: the folder is readable by root only');
+  assert.doesNotMatch(setup, /\[ ! -f "\$ENV_DIR/);
   const nginx = fs.readFileSync('server/nginx-prglauncher.conf', 'utf8');
   assert.match(nginx, /proxy_pass http:\/\/127\.0\.0\.1:8787;/);
   assert.match(nginx, /limit_except POST \{ deny all; \}/);
