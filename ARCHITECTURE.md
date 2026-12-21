@@ -1,6 +1,6 @@
 # PRGLauncher architecture
 
-Code audit updated 21 December 2026. Windows release target: 1.3.7.
+Code audit updated 21 December 2026. Windows release target: 1.3.8.
 
 ## Product boundary
 

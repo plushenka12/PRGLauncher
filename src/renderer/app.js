@@ -161,6 +161,7 @@ UI_COPY.push(['Повторно увійти в Nintendo','Sign in to Nintendo a
 UI_COPY.push(['Час у грі','Playtime'],['Середня сесія','Avg Session'],['Остання гра','Last Played'],['Журнал сесій','Session Log'],['Змінити час','Edit Time'],['Зберегти нотатки','Save Notes'],['Деталі гри','Game details'],['Год','Hours'],['Сек','Sec'],['+ Додати','+ Add'],['Зберегти зміни','Save Changes'],['Інше','Other'],['наприклад, Elden Ring…','e.g. Elden Ring...'],['Назва гри','Game title'],['Заповнюється з RAWG або встав URL','Auto-filled from RAWG or paste URL'],['Особисті думки…','Personal thoughts...'],['Особисті нотатки...','Personal notes...'],['Звук','Sound'],['Монітор','Monitor'],['Якість','Quality'],['Без звуку','No sound'],['основний','main'],['Додатковий софт','Companion apps'],['+ Додати програму','+ Add program'],['Запускаються разом із грою одним кліком: з картки, з бібліотеки чи з міні-таба.','They start together with the game in one click: from the card, the library or the mini-tab.'],['Закривати з грою','Close with game'],['Прибрати програму','Remove program'],['Не знайдено на цьому ПК','Not found on this PC'],['Лише .exe — вибери програму заново','.exe only — choose the program again'],['Не вдалося запустити: ','Could not start: '],['Лаунчер запускає лише .exe. Відкрий картку гри й вибери .exe заново.','The launcher can only start .exe files. Open the game card and choose the .exe again.']);
 UI_COPY.push(['Деталі','Details'],['← → статус · A змінити · B або Y закрити','← → status · A to change · B or Y to close'],['Режим геймпада','Gamepad mode'],['Режим геймпада: бібліотека на весь екран для гри з дивана','Gamepad mode: the library full screen for playing from the couch'],['Нещодавні','Recent'],['Усі ігри','All games'],['Грати','Play'],['Вийти','Exit'],['Розділи','Sections'],['Вибір','Select'],['Зараз граєш','Playing now'],['Тут поки порожньо','Nothing here yet'],['Перемкни розділ кнопками LB / RB.','Switch sections with LB / RB.'],['від HLTB Main Story','of HLTB Main Story'],['Запуску немає — A запустить таймер','No launcher for this game — A starts the timer'],['Нещодавні ігри','Recent games'],['Режим','Mode'],['На весь екран','Full screen'],['У вікні','In a window'],['Довжина за HLTB Main Story','Length by HLTB Main Story'],['Будь-яка довжина','Any length'],['До 5 год','Up to 5 h'],['5–20 год','5–20 h'],['20–50 год','20–50 h'],['Понад 50 год','Over 50 h'],['Без даних HLTB','No HLTB data'],['Сховати підказку','Dismiss suggestion'],['Є підказка щодо статусу','Status suggestion available'],['Темп і беклог','Pace and backlog'],['Твій темп','Your pace'],['Залишилось у беклозі','Left in the backlog'],['Прогноз беклогу','Backlog forecast'],['Найближче до фінішу','Closest to the finish'],['Немає ігор «Граю» з даними HLTB','No Playing games with HLTB data'],['Вимкнено','Off'],['Експорт бібліотеки','Library export'],['Таблиця для Excel чи Google Sheets: назви, платформи, статуси, оцінки, час і сесії. Нотатки, шляхи запуску й акаунти не потрапляють.','A table for Excel or Google Sheets: titles, platforms, statuses, ratings, time and sessions. Notes, launch paths and accounts are left out.']);
 UI_COPY.push(['Приймає час гри з 3DS із Luma3DS через домашню мережу. Поклади prg3ds.3dsx у папку /3ds на SD-картці, відкрий його в Homebrew Launcher і введи адресу, порт і код звідси.','Receives play time from a 3DS running Luma3DS over your home network. Put prg3ds.3dsx in the /3ds folder on the SD card, open it in the Homebrew Launcher and enter the address, port and code shown here.'],['Приймати дані з 3DS','Receive data from the 3DS'],['Вимкнено. Увімкни, коли надсилатимеш дані з 3DS.','Off. Turn it on when you send data from the 3DS.'],['Новий код','New code'],['Даних з 3DS ще не було.','No data from the 3DS yet.'],['Під час першого ввімкнення Windows може спитати про доступ до мережі — дозволь його для приватних мереж. Повторне надсилання не дублює сесії.','The first time, Windows may ask about network access — allow it for private networks. Sending again does not duplicate sessions.'],['Адреса ПК','PC address'],['Порт','Port'],['Код спарювання','Pairing code'],['Немає підключення до мережі','No network connection'],['Не вдалося ввімкнути приймання даних.','Could not turn on receiving.']);
+UI_COPY.push(['Підготовка','Preparing'],['Завантажується','Downloading'],['Розпакування','Unpacking'],['Перевірка файлів','Verifying files'],['Встановлення','Installing'],['Зупиняється','Stopping'],['У черзі Steam','Queued in Steam'],['На паузі','Paused'],['Зупинено в Steam','Stopped in Steam'],['Очікування Steam','Waiting for Steam'],['Усього','Total'],['Оновлення гри','Game update'],['Немає в бібліотеці','Not in the library'],['Steam ще не повідомив точний розмір','Steam has not reported the exact size yet']);
 UI_COPY.push(['Не пропонувати більше','Don’t offer again'],['Програми Steam, які не пропонувати','Steam apps not to offer'],['Лаунчер не пропонує додати ці програми в бібліотеку, коли вони запущені в Steam, і не рахує їхній час.','The launcher does not offer to add these apps to the library when they run in Steam, and does not count their time.'],['Поки порожньо. Програма з’явиться тут, якщо у вікні «Нова гра у Steam» натиснути «Не пропонувати більше».','Empty for now. An app appears here when you press “Don’t offer again” in the “New game in Steam” window.'],['Пропонувати знову','Offer again']);
 UI_COPY.push(['Міні-таб','Mini-tab'],['Показувати міні-таб','Show the mini-tab'],['Невелике вікно поверх інших: таймер, встановлені ігри й кнопка Switch. Сховати його можна й кнопкою «—» у ньому самому, а повернути — тут або в меню трею.','A small window above the others: the timer, installed games and the Switch button. You can also hide it with its own “—” button, and bring it back here or from the tray menu.']);
 UI_COPY.push(['Монітор → ПК','Monitor → PC'],['Монітор → Switch','Monitor → Switch'],['ПК','PC'],['Налаштувати Switch на моніторі','Set up the Switch on the monitor'],['Монітор ще перемикається…','The monitor is still switching…'],['Switch на моніторі','Switch on the monitor'],['Switch підключено прямо в HDMI монітора, а лаунчер перемикає вхід монітора по DDC/CI. Одна кнопка працює в обидва боки: на Switch і назад на ПК. Вона є в заголовку лаунчера (Switch / ПК), у міні-табі (🎮), у списку переходів («Switch на моніторі»), у режимі геймпада (X) і в меню трею. Звук іде з динаміків або гнізда для навушників монітора. У меню монітора має бути увімкнено DDC/CI.','The Switch is plugged straight into the monitor’s HDMI, and the launcher switches the monitor’s input over DDC/CI. One button works both ways: to the Switch and back to the PC. It is in the launcher’s header (Switch / PC), in the mini-tab (🎮), in the jump list (“Switch on the monitor”), in gamepad mode (X) and in the tray menu. Sound comes from the monitor’s speakers or headphone jack. DDC/CI must be on in the monitor’s menu.']);
@@ -858,31 +859,82 @@ function renderActionState(container,{title,detail,actions=[]}){
   if(actions.length){const controls=document.createElement('div');controls.className='empty-action-actions';actions.forEach(({label,onClick,primary=false})=>{const button=document.createElement('button');button.type='button';button.className=`btn ${primary?'btn-primary':'btn-ghost'} btn-sm`;button.textContent=t(label);button.addEventListener('click',onClick);controls.appendChild(button);});state.appendChild(controls);}
   container.replaceChildren(state);
 }
-async function renderDownloadsPage(){
-  const list=document.getElementById('download-list');
-  list.innerHTML='<div class="skeleton-grid" aria-label="Завантаження стану Steam">'+Array.from({length:4},()=>'<div class="skeleton-card"></div>').join('')+'</div>';
-  const steamGames=games.filter(g=>g.steamAppId);
-  let states;
-  try{states=await Promise.all(steamGames.map(async game=>{
-    let data=steamStatusCache.get(String(game.steamAppId));
-    if(!data){data=await window.launcher?.installStatus?.(game.steamAppId);if(data)steamStatusCache.set(String(game.steamAppId),data);}
-    return {game,data};
-  }));}catch(error){console.warn('[Downloads] Could not read Steam state:',error);renderActionState(list,{title:'Не вдалося отримати стан Steam',detail:'Перевір, чи запущений Steam, і спробуй ще раз.',actions:[{label:'Перевірити знову',onClick:renderDownloadsPage,primary:true}]});return;}
-  const active=states.filter(({game,data})=>data?.state==='downloading'||(game.id===steamSetupGameId&&data?.state==='waiting'));
-  if(!active.length){renderActionState(list,{title:'Немає активних завантажень',detail:steamGames.length?'Коли Steam почне завантаження, прогрес з’явиться тут.':'Додай гру зі Steam, щоб стежити за її встановленням тут.',actions:[{label:'Перевірити знову',onClick:renderDownloadsPage},{label:steamGames.length?'До бібліотеки':'Додати гру',onClick:steamGames.length?()=>setMainPage('library'):openAddSourceModal,primary:true}]});return;}
-  list.innerHTML='';
-  active.forEach(({game,data})=>{
-    const card=document.createElement('button');card.className='download-card';card.type='button';
-    const progress=data.progress===null?6:data.progress||0;
-    const state=data.state==='downloading'?(data.progress===null?'Підготовка…':`${data.progress}%`):'Очікування Steam';
-    const detail=data.total?`${fmtSteamBytes(data.downloaded||0)} з ${fmtSteamBytes(data.total)}`:'Steam ще не повідомив точний розмір';
-    card.innerHTML=`<div class="download-card-head"><div class="download-card-title"></div><div class="download-card-state"></div></div><div class="steam-progress-track"><div class="steam-progress-fill"></div></div><div class="steam-setup-detail"></div>`;
-    card.querySelector('.download-card-title').textContent=game.title;
-    card.querySelector('.download-card-state').textContent=state;
-    card.querySelector('.steam-progress-fill').style.width=`${progress}%`;
-    card.querySelector('.steam-setup-detail').textContent=detail;
-    card.onclick=()=>openSteamSetup(game.id);list.appendChild(card);
-  });
+// Live downloads from the main process (steam-downloads.js): every Steam app,
+// in the library or not. Cards are kept and updated in place.
+let steamDownloads={supported:false,list:[]};
+const DOWNLOAD_PHASES={preparing:'Підготовка',downloading:'Завантажується',unpacking:'Розпакування',verifying:'Перевірка файлів',installing:'Встановлення',stopping:'Зупиняється',queued:'У черзі Steam',paused:'На паузі',stopped:'Зупинено в Steam',waiting:'Очікування Steam',done:'Готово'};
+function fmtDownloadEta(seconds){
+  if(!Number.isFinite(seconds))return'';
+  const minutes=Math.ceil(seconds/60),uk=currentLanguage!=='en';
+  if(seconds<60)return uk?'менше хвилини':'under a minute';
+  if(minutes<60)return uk?`≈ ${minutes} хв`:`≈ ${minutes} min`;
+  const hours=Math.floor(minutes/60);
+  return uk?`≈ ${hours} год ${minutes%60} хв`:`≈ ${hours} h ${minutes%60} min`;
+}
+// "≈ 12.3 GB з 29.3 GB · 58 MB/с · ≈ 5 хв"
+function downloadDetail(data){
+  const parts=[],approx=data.estimated?'≈ ':'';
+  if(data.total&&Number.isFinite(data.downloaded))parts.push(`${approx}${fmtSteamBytes(data.downloaded)} ${t('з')} ${fmtSteamBytes(data.total)}`);
+  else if(data.total)parts.push(`${t('Усього')} ${fmtSteamBytes(data.total)}`);
+  if(Number.isFinite(data.speed))parts.push(`${fmtSteamBytes(data.speed)}${currentLanguage==='en'?'/s':'/с'}`);
+  if(Number.isFinite(data.eta)&&data.eta>0)parts.push(fmtDownloadEta(data.eta));
+  return parts.join(' · ')||(data.phase==='done'?'':t('Steam ще не повідомив точний розмір'));
+}
+function downloadState(data){
+  const phase=t(DOWNLOAD_PHASES[data.phase]||'Завантажується');
+  if(!Number.isFinite(data.progress)||['done','waiting','preparing'].includes(data.phase))return phase;
+  if(['verifying','installing'].includes(data.phase))return `${phase}…`;
+  return `${phase} ${data.estimated?'≈ ':''}${data.progress}%`;
+}
+function downloadEntries(){
+  const bySteam=new Map(games.filter(g=>g.steamAppId).map(g=>[String(g.steamAppId),g]));
+  let list;
+  if(steamDownloads.supported)list=steamDownloads.list.filter(item=>!isSteamAppIgnored(item.appId)).map(item=>({...item,game:bySteam.get(item.appId)||null}));
+  // No live data (macOS): what Steam's files say about the library's games.
+  else list=[...bySteam].map(([appId,game])=>({game,appId,...steamStatusCache.get(appId)})).filter(item=>item.state==='downloading').map(item=>({...item,phase:'downloading'}));
+  const requested=getGame(steamSetupGameId);
+  if(requested?.steamAppId&&steamStatusCache.get(String(requested.steamAppId))?.state==='waiting'&&!list.some(item=>item.appId===String(requested.steamAppId)))list.push({appId:String(requested.steamAppId),game:requested,phase:'waiting',progress:null});
+  return list;
+}
+function downloadCard(item){
+  // A game in the library opens its page; another app has none.
+  const card=document.createElement(item.game?'button':'div');card.className='download-card';card.dataset.appId=item.appId;
+  if(item.game)card.type='button';else card.classList.add('is-static');
+  const part=(tag,className,parent)=>{const el=document.createElement(tag);el.className=className;parent.append(el);return el;};
+  const head=part('div','download-card-head',card);part('div','download-card-title',head);part('div','download-card-state',head);
+  const track=part('div','steam-progress-track',card);track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');part('div','steam-progress-fill',track);
+  part('div','steam-setup-detail',card);part('div','download-card-note',card);
+  if(item.game)card.onclick=()=>openSteamSetup(item.game.id);
+  return card;
+}
+function updateDownloadCard(card,item){
+  const set=(selector,text)=>{const el=card.querySelector(selector);if(el.textContent!==text)el.textContent=text;};
+  const title=item.game?.title||item.name||`Steam App ${item.appId}`,state=downloadState(item);
+  set('.download-card-title',title);set('.download-card-state',state);set('.steam-setup-detail',downloadDetail(item));
+  set('.download-card-note',[item.update?t('Оновлення гри'):'',item.game?'':t('Немає в бібліотеці')].filter(Boolean).join(' · '));
+  const known=Number.isFinite(item.progress),track=card.querySelector('.steam-progress-track');
+  card.querySelector('.steam-progress-fill').style.width=known?`${item.progress}%`:'0%';
+  if(known)track.setAttribute('aria-valuenow',String(item.progress));else track.removeAttribute('aria-valuenow');
+  track.setAttribute('aria-label',title);track.setAttribute('aria-valuetext',state);
+  card.classList.toggle('is-unknown',!known&&['preparing','downloading','unpacking'].includes(item.phase));
+  card.classList.toggle('is-idle',['paused','queued','stopped','waiting'].includes(item.phase));
+}
+async function refreshDownloads(){
+  try{const result=await window.launcher?.getSteamDownloads?.();if(result)steamDownloads={supported:Boolean(result.supported),list:Array.isArray(result.list)?result.list:[]};}catch(error){console.warn('[Downloads] Could not read Steam state:',error);}
+  renderDownloadsPage();
+}
+function renderDownloadsPage(){
+  const list=document.getElementById('download-list'),entries=downloadEntries();
+  if(!entries.length){
+    if(list.dataset.state===`empty-${currentLanguage}`)return;
+    list.replaceChildren();renderActionState(list,{title:'Немає активних завантажень',detail:'Коли Steam почне завантаження, прогрес з’явиться тут.',actions:[{label:'Перевірити знову',onClick:refreshDownloads},{label:'До бібліотеки',onClick:()=>setMainPage('library'),primary:true}]});
+    list.dataset.state=`empty-${currentLanguage}`;return;
+  }
+  list.dataset.state='cards';
+  const old=new Map([...list.querySelectorAll('.download-card')].map(card=>[card.dataset.appId,card]));
+  const cards=entries.map(item=>{let card=old.get(item.appId);if(card&&(card.tagName==='BUTTON')!==Boolean(item.game))card=null;card=card||downloadCard(item);updateDownloadCard(card,item);return card;});
+  // Moving a card would drop its keyboard focus, so only a changed order does.
+  if(cards.length!==list.children.length||cards.some((card,index)=>list.children[index]!==card))list.replaceChildren(...cards);
 }
 let backlogImportGames=[];
 async function getSteamStoreGames(appIds){
@@ -978,9 +1030,9 @@ async function refreshSteamSetup(){
     if(data.state==='downloading'){
       steamSetupSawDownload=true;
       if(!steamSetupSteamHidden){window.launcher.hideSteamWindow();steamSetupSteamHidden=true;}
-      status.textContent=data.progress===null?'Steam готує завантаження…':`Завантаження: ${data.progress}%`;
+      status.textContent=data.phase?downloadState(data):data.progress===null?t('Steam готує завантаження…'):`${t('Завантажується')} ${data.progress}%`;
       fill.style.width=data.progress===null?'8%':`${data.progress}%`;
-      detail.textContent=data.total?`${fmtSteamBytes(data.downloaded||0)} з ${fmtSteamBytes(data.total)}`:'Steam ще не повідомив точний розмір';
+      detail.textContent=downloadDetail(data);
     }else if(data.state==='waiting'&&steamSetupSawDownload){
       fill.style.width='0%';status.textContent='Завантаження скасовано в Steam';detail.textContent='Steam прибрав гру з черги';launch.disabled=false;launch.dataset.action='retry';launch.textContent='Спробувати завантажити ще раз';clearInterval(steamSetupInterval);steamSetupInterval=null;
     }else if(data.state==='steam_not_found'){
@@ -2134,7 +2186,7 @@ function setMainPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(page==='stats')renderStatsPage();
-  if(page==='downloads')renderDownloadsPage();
+  if(page==='downloads'){renderDownloadsPage();refreshDownloads();}
   translateDom(document.getElementById('page-'+page));
 }
 const nintendoSyncStatus=document.getElementById('nintendo-sync-status');
@@ -2649,10 +2701,11 @@ browserUi=createBrowserUi({
 window.launcher?.onSteamStatus?.(status=>{
   steamStatusCache.set(String(status.appId),status);
   updateMiniBar();
-  if(document.getElementById('page-downloads')?.classList.contains('active'))renderDownloadsPage();
+  if(!steamDownloads.supported&&document.getElementById('page-downloads')?.classList.contains('active'))renderDownloadsPage();
   const current=getGame(steamSetupGameId);
   if(current&&String(current.steamAppId)===String(status.appId))refreshSteamSetup();
 });
+window.launcher?.onSteamDownloads?.(list=>{steamDownloads={supported:true,list:Array.isArray(list)?list:[]};if(document.getElementById('page-downloads')?.classList.contains('active'))renderDownloadsPage();});
 window.launcher?.onSteamRunningApp?.(trackSteamSession);
 window.launcher?.trackSteamApps?.(games.map(g=>g.steamAppId).filter(Boolean));
 window.launcher?.getRunningAppId?.().then(trackSteamSession);

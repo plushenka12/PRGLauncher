@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('launcher', {
   hideSteamWindow: () => ipcRenderer.invoke('steam:hideWindow'),
   trackSteamApps:  (appIds) => ipcRenderer.invoke('steam:trackApps', appIds),
   onSteamStatus:  (callback) => ipcRenderer.on('steam:status', (_, status) => callback(status)),
+  getSteamDownloads: () => ipcRenderer.invoke('steam:getDownloads'),
+  onSteamDownloads: (callback) => ipcRenderer.on('steam:downloads', (_, list) => callback(list)),
   getSteamCollection: (name) => ipcRenderer.invoke('steam:getCollection', name),
   getSteamStoreGames: (appIds) => ipcRenderer.invoke('steam:getStoreGames', appIds),
   onSteamCollection: (callback) => ipcRenderer.on('steam:collection', (_, collection) => callback(collection)),

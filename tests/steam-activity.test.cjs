@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const { parseRunningSteamAppId } = require('../src/main/steam-activity');
+const { parseRunningSteamAppId, parseRunningAppIdValue } = require('../src/main/steam-activity');
 
 test('finds only a running Steam App ID in registry output', () => {
   const output = [
@@ -15,9 +15,19 @@ test('finds only a running Steam App ID in registry output', () => {
   assert.equal(parseRunningSteamAppId('HKEY_CURRENT_USER\\Software\\Valve\\Steam\\Apps\\100\n    Running    REG_DWORD    0x0'), null);
 });
 
+test('Steam RunningAppID wins over a stale per-app Running flag', () => {
+  // Real case: Guardians (1088850) kept Running=1 while PoE2 (2694490) ran.
+  const output = 'HKEY_CURRENT_USER\\Software\\Valve\\Steam\r\n    RunningAppID    REG_DWORD    0x291d5a\r\n';
+  assert.equal(parseRunningAppIdValue(output), '2694490');
+  assert.equal(parseRunningAppIdValue('    RunningAppID    REG_DWORD    0x0'), null);
+  assert.equal(parseRunningAppIdValue('ERROR: The system was unable to find the specified registry key or value.'), undefined);
+  assert.equal(parseRunningAppIdValue(''), undefined);
+});
+
 test('Steam activity does not run a synchronous recursive registry query', () => {
   const source = fs.readFileSync('src/main/index.js', 'utf8');
   assert.doesNotMatch(source, /execSync\('reg query "HKCU\\\\Software\\\\Valve\\\\Steam\\\\Apps" \/s \/v Running'/);
+  assert.match(source, /execFile\('reg', \['query', 'HKCU\\\\Software\\\\Valve\\\\Steam', '\/v', 'RunningAppID'\]/);
   assert.match(source, /execFile\('reg', \['query', 'HKCU\\\\Software\\\\Valve\\\\Steam\\\\Apps', '\/s', '\/v', 'Running'\]/);
 });
 

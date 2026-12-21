@@ -586,3 +586,14 @@ main{flex:1;padding:2rem;max-width:1300px;margin:0 auto;width:100%}
 .qr-modal{max-width:400px}.qr-code svg{display:block;width:100%;max-height:56vh;border-radius:12px}.qr-link{font-size:12px;color:var(--text2);margin:14px 0 16px;overflow-wrap:anywhere}
 #stats-picture-btn{margin-left:8px}
 .btn.btn-primary,.btn.btn-primary:hover{color:#fff}.btn.btn-primary:hover{background:color-mix(in srgb,var(--accent2) 88%,#000)}
+
+/* Live Steam downloads. */
+.download-card.is-static,.download-card.is-static:hover{cursor:default;transform:none;border-color:var(--border)}
+.download-card-head{align-items:baseline}.download-card-title{min-width:0;overflow-wrap:anywhere}
+.download-card-state{font-variant-numeric:tabular-nums}.download-card .steam-setup-detail{font-variant-numeric:tabular-nums}
+.download-card-note{margin-top:4px;font-size:12px;color:var(--text2)}.download-card-note:empty{display:none}
+.download-card.is-idle .download-card-state{color:var(--text2)}.download-card.is-idle .steam-progress-fill{opacity:.5}
+.download-card.is-unknown .steam-progress-fill{width:30%!important;animation:downloadUnknown 1.4s ease-in-out infinite alternate}
+@keyframes downloadUnknown{from{transform:translateX(-20%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.download-card.is-unknown .steam-progress-fill{animation:none}}
+.download-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}.download-card .download-card-state,.download-card .steam-setup-detail{font-family:var(--fb);font-size:12px}

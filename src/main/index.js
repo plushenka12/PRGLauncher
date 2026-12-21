@@ -7,12 +7,13 @@ const fs = require('fs')
 const https = require('https')
 const { execFile, spawn } = require('child_process')
 const crypto = require('crypto')
-const { parseRunningSteamAppId } = require('./steam-activity')
+const { parseRunningSteamAppId, parseRunningAppIdValue } = require('./steam-activity')
 const { createNintendoHttpError, requiresNintendoReauth } = require('./nintendo-http')
 const { createLaunchAllowlist } = require('./launch-allowlist')
 const { attachNavigationGuard } = require('./navigation-guard')
 const { runCommand } = require('./run-command')
 const { createSteamInstallScanner, readVdfNumber } = require('./steam-install-scan')
+const { createSteamDownloads } = require('./steam-downloads')
 const { createActivityScheduler, isGameProcessLog } = require('./steam-activity-scheduler')
 const { STEAM_GUARD_SCRIPT, createSteamWindowGuard } = require('./steam-window-guard')
 const { resolveMiniTabBounds, loadSavedBounds, saveBounds, isReachable } = require('./mini-tab-bounds')
@@ -153,16 +154,22 @@ function getSteamLibraries() {
 }
 
 const steamInstallScanner = createSteamInstallScanner({ fs })
+// Live downloads, for every Steam app and not only the library's games.
+const steamDownloads = createSteamDownloads({
+  fs, spawn, getSteamPath: () => steamPath, getLibraries: () => getSteamLibraries(),
+  onChange: list => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('steam:downloads', list) },
+  log: (...args) => console.warn(...args),
+})
 
 // Steam removes the downloading/<appId> folder when a queued download is
 // cancelled, so stale byte counters in a manifest never mean "downloading".
 function getInstallProgress(appId, libraries = getSteamLibraries()) {
-  return steamInstallScanner.statusFor(appId, steamInstallScanner.scan(libraries), Boolean(steamPath))
+  return steamDownloads.decorate(appId, steamInstallScanner.statusFor(appId, steamInstallScanner.scan(libraries), Boolean(steamPath)))
 }
 
 function readSteamStatuses(appIds, libraries = getSteamLibraries()) {
   const snapshot = steamInstallScanner.scan(libraries)
-  return [...appIds].map(appId => steamInstallScanner.statusFor(appId, snapshot, Boolean(steamPath)))
+  return [...appIds].map(appId => steamDownloads.decorate(appId, steamInstallScanner.statusFor(appId, snapshot, Boolean(steamPath))))
 }
 
 async function isGameInLibrary(appId) {
@@ -281,9 +288,14 @@ function getRunningSteamAppId() {
   // Steam profile import still work while automatic local game detection is
   // intentionally disabled there.
   if (process.platform !== 'win32') return Promise.resolve(null)
+  const options = { encoding: 'utf8', windowsHide: true, timeout: 3000, maxBuffer: 4 * 1024 * 1024 }
   return new Promise(resolve => {
-    execFile('reg', ['query', 'HKCU\\Software\\Valve\\Steam\\Apps', '/s', '/v', 'Running'], { encoding: 'utf8', windowsHide: true, timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (error, output) => {
-      resolve(error ? undefined : parseRunningSteamAppId(output))
+    execFile('reg', ['query', 'HKCU\\Software\\Valve\\Steam', '/v', 'RunningAppID'], options, (valueError, valueOutput) => {
+      const appId = valueError ? undefined : parseRunningAppIdValue(valueOutput)
+      if (appId !== undefined) return resolve(appId)
+      execFile('reg', ['query', 'HKCU\\Software\\Valve\\Steam\\Apps', '/s', '/v', 'Running'], options, (error, output) => {
+        resolve(error ? undefined : parseRunningSteamAppId(output))
+      })
     })
   })
 }
@@ -713,6 +725,8 @@ handleFromMain('steam:installStatus', async (_, appId) => {
   if (!/^\d+$/.test(normalizedAppId)) return { state: 'error', message: 'Invalid Steam App ID' }
   return getInstallProgress(normalizedAppId)
 })
+
+handleFromMain('steam:getDownloads', () => ({ supported: process.platform === 'win32' && Boolean(steamPath), list: steamDownloads.list() }))
 
 handleFromMain('steam:requestInstall', async (_, appId) => {
   const normalizedAppId = String(appId || '')
@@ -1857,6 +1871,7 @@ app.whenReady().then(async () => {
   // Steam started by Windows at sign-in, or just now, may show its library.
   if (process.platform === 'win32') hideSteamWindow(STEAM_GUARD_MS.startup)
   startSteamMonitor()
+  if (process.platform === 'win32') steamDownloads.start()
   startSteamCollectionMonitor()
 
   // Packaged Windows/macOS builds start in the background. Dev runs never
@@ -1901,6 +1916,7 @@ app.on('before-quit', () => {
   isQuitting = true
   fullscreenWatch.stop()
   browser.shutdown()
+  steamDownloads.stop()
   monitorRunner.stop()
   if (steamMonitorTimer) { clearInterval(steamMonitorTimer); steamMonitorTimer = null }
   stopSteamActivity()
