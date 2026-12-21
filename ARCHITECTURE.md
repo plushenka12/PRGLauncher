@@ -1,6 +1,6 @@
 # PRGLauncher architecture
 
-Code audit updated 1 December 2026. Windows release target: 1.3.6.
+Code audit updated 21 December 2026. Windows release target: 1.3.7.
 
 ## Product boundary
 
@@ -15,6 +15,8 @@ Electron main process
   HLTB hidden BrowserWindow and HTTPS adapter
   local executable launch
   updater, tray, mini-tab and native windows
+  built-in browser: tabs as WebContentsViews, separate tab windows,
+    ad blocking, PiP (src/main/browser*.js)
   IPC handlers
         |
 Electron preload (narrow IPC bridge)
@@ -27,6 +29,7 @@ Renderer: src/renderer/index.html
   Recap/statistics and account flows
         |
   Firebase users/{uid}/profile/library
+  Firebase users/{uid}/profile/browser (bookmarks)
   Firebase public-dashboard/{uid} (opt-in)
         |
   web-dashboard/index.html + server functions on the Oracle server
@@ -66,6 +69,7 @@ The 1.2.7 client can migrate the legacy snapshot (or interim `games-v1` document
 - Diagnostics export aggregate information rather than secrets or tokens.
 - Steam proxy requests require a valid Firebase ID token. The RAWG proxy requires the owner's token and server-side `RAWG_API_KEY` plus `FIREBASE_WEB_API_KEY` in Netlify.
 - Multi-launcher and console integrations outside the current Steam/Nintendo scope remain parked in the distant backlog.
+- Built-in browser pages run in their own persistent session (`persist:prg-browser`), sandboxed, with no preload: a site never reaches `window.launcher` or any IPC channel. Main owns the tabs; the renderer only reports where the page area is and calls named `browser:*` channels through the launcher's sender guard. A tab's own window has its own preload whose `browserwin:*` channels answer only that window. Only http(s) pages load; other schemes are searched, external apps open after a confirmation, and sites get fullscreen and clipboard write only. Cookies and sign-ins stay on the PC; only bookmarks sync, as one merged document.
 
 ## Target module layout
 

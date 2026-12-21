@@ -7,6 +7,7 @@
 <title>PRGLauncher</title>
 <link href="./fonts/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./browser.css">
 </head>
 <body>
 <div id="app-live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -51,6 +52,7 @@
 <div class="main-tabs">
   <button class="main-tab active" data-page="library">Library</button>
   <button class="main-tab" data-page="downloads">Downloads</button>
+  <button class="main-tab" data-page="browser">Браузер</button>
   <button class="main-tab" data-page="stats">Statistics</button>
 </div>
 
@@ -121,6 +123,46 @@
   <div class="page" id="page-stats">
     <div class="toolbar"><div class="toolbar-title">Statistics</div></div>
     <section class="year-recap" id="year-recap"></section>
+  </div>
+
+  <!-- BROWSER PAGE: main draws the page itself over #browser-viewport -->
+  <div class="page" id="page-browser">
+    <div class="browser-tabs" id="browser-tabs" role="tablist" aria-label="Вкладки браузера">
+      <button class="browser-newtab" id="browser-newtab" type="button" aria-label="Нова вкладка" title="Нова вкладка (Ctrl+T)">+</button>
+      <div class="browser-separate" id="browser-separate" aria-label="Окремі вікна" hidden></div>
+    </div>
+    <div class="browser-toolbar">
+      <div class="browser-nav">
+        <button class="browser-btn" id="browser-back" type="button" aria-label="Назад" title="Назад" disabled>←</button>
+        <button class="browser-btn" id="browser-forward" type="button" aria-label="Вперед" title="Вперед" disabled>→</button>
+        <button class="browser-btn" id="browser-reload" type="button" aria-label="Оновити" title="Оновити" disabled>⟳</button>
+      </div>
+      <form class="browser-address" id="browser-form" role="search">
+        <input id="browser-address" type="text" spellcheck="false" autocomplete="off" aria-label="Адреса або пошук" placeholder="Адреса або пошук">
+        <button class="browser-zoom" id="browser-zoom" type="button" aria-label="Масштаб 100%" title="Масштаб 100%" hidden>100%</button>
+        <button class="browser-btn star" id="browser-star" type="button" aria-label="Додати в закладки (Ctrl+D)" title="Додати в закладки (Ctrl+D)" disabled>☆</button>
+      </form>
+      <button class="browser-btn shield" id="browser-shield" type="button" aria-label="Блокування реклами" title="Блокування реклами">🛡</button>
+      <button class="browser-btn" id="browser-pip" type="button" aria-label="Картинка в картинці" title="Картинка в картинці" disabled>⧉</button>
+      <button class="browser-btn" id="browser-menu" type="button" aria-label="Меню браузера" title="Меню браузера">⋮</button>
+    </div>
+    <div class="browser-findbar" id="browser-findbar" role="search" hidden>
+      <input id="browser-find-input" type="search" spellcheck="false" aria-label="Пошук на сторінці" placeholder="Пошук на сторінці">
+      <span class="browser-find-count" id="browser-find-count" aria-live="polite"></span>
+      <button class="browser-btn" id="browser-find-prev" type="button" aria-label="Попередній збіг" title="Попередній збіг">↑</button>
+      <button class="browser-btn" id="browser-find-next" type="button" aria-label="Наступний збіг" title="Наступний збіг">↓</button>
+      <button class="browser-btn" id="browser-find-close" type="button" aria-label="Закрити пошук" title="Закрити пошук">✕</button>
+    </div>
+    <div class="browser-bookmarks" id="browser-bookmarks" aria-label="Закладки"></div>
+    <div class="browser-status" id="browser-status" role="alert" hidden><span id="browser-status-text"></span><button class="btn btn-sm" id="browser-status-reload" type="button">Оновити</button></div>
+    <div class="browser-viewport" id="browser-viewport">
+      <div class="browser-start" id="browser-start" hidden>
+        <div class="browser-start-title">Нова вкладка</div>
+        <p class="browser-start-empty" id="browser-start-empty">Введи адресу або запит в адресний рядок угорі.</p>
+        <div class="browser-start-grid" id="browser-start-grid"></div>
+      </div>
+    </div>
+    <div class="browser-detach-hint" aria-hidden="true">Відпусти, щоб відкрити вкладку в окремому вікні</div>
   </div>
 
   <div class="page" id="page-downloads">
@@ -369,6 +411,25 @@
 </div>
 
 <!-- REFETCH MODAL -->
+<div class="modal-overlay hidden" id="browser-bookmark-modal">
+  <form class="modal browser-bookmark-modal" id="browser-bookmark-form" role="dialog" aria-modal="true" aria-labelledby="browser-bookmark-heading">
+    <div class="modal-title" id="browser-bookmark-heading">Закладка</div>
+    <label class="form-label" for="browser-bookmark-title">Назва</label>
+    <input class="form-input" id="browser-bookmark-title" maxlength="200" autocomplete="off">
+    <label class="form-label" for="browser-bookmark-url">Адреса</label>
+    <input class="form-input" id="browser-bookmark-url" type="url" maxlength="2048" autocomplete="off" spellcheck="false">
+    <label class="form-label" for="browser-bookmark-game">Гра</label>
+    <select class="form-input" id="browser-bookmark-game"></select>
+    <p class="browser-bookmark-help">Закладки гри показуються першими, поки вона запущена.</p>
+    <p class="add-source-error" id="browser-bookmark-error" role="alert"></p>
+    <div class="browser-bookmark-actions">
+      <button class="btn btn-ghost" id="browser-bookmark-delete" type="button" hidden>Видалити</button>
+      <span class="browser-bookmark-spacer"></span>
+      <button class="btn btn-ghost" id="browser-bookmark-cancel" type="button">Скасувати</button>
+      <button class="btn btn-primary" id="browser-bookmark-save" type="submit">Зберегти</button>
+    </div>
+  </form>
+</div>
 <div class="modal-overlay hidden" id="qr-modal">
   <div class="modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
     <div class="modal-title" id="qr-title">Наведи камеру телефону</div>
@@ -658,6 +719,8 @@
 <script src="./ui-settings.js"></script>
 <script src="./ui-import-modal.js"></script>
 <script src="./ui-game-history.js"></script>
+<script src="./browser-bookmarks.js"></script>
+<script src="./ui-browser.js"></script>
 <script src="../../web-dashboard/review-markdown.js"></script>
 <script src="../../web-dashboard/qr.js"></script>
 <script src="../../web-dashboard/recap-image.js"></script>

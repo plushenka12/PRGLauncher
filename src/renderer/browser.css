@@ -1,0 +1,103 @@
+/* Built-in browser: the launcher's Browser page and a tab's own window.
+   The page itself is drawn by main over .browser-viewport / .bw-viewport. */
+
+/* Under the launcher's CSS zoom, vw/vh grow with the zoom too, so the window
+   size is 100vh divided by the scale. */
+body.browser-mode{position:fixed;top:0;left:0;width:calc(100vw / var(--app-scale,1));height:calc(100vh / var(--app-scale,1));min-height:0;overflow:hidden}
+body.browser-mode main{flex:1;min-height:0;padding:0;max-width:none;display:flex;flex-direction:column}
+body.browser-mode #page-browser.active{display:flex;flex-direction:column;flex:1;min-height:0;animation:none}
+
+.browser-tabs{display:flex;align-items:flex-end;gap:2px;min-height:38px;padding:6px 10px 0;background:var(--bg2);border-bottom:1px solid var(--border);overflow:hidden;flex:none}
+.browser-tab{position:relative;display:flex;align-items:center;gap:7px;flex:0 1 220px;min-width:54px;height:32px;padding:0 6px 0 10px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;color:var(--text3);background:transparent;cursor:default;user-select:none;touch-action:none;transition:background-color .15s var(--ease-out),color .15s var(--ease-out)}
+.browser-tab:hover{background:color-mix(in srgb,var(--bg3) 70%,transparent);color:var(--text2)}
+.browser-tab.active{background:var(--bg3);border-color:var(--border);color:var(--text);margin-bottom:-1px;height:33px}
+.browser-tab.active::after{content:'';position:absolute;left:8px;right:8px;top:0;height:2px;border-radius:0 0 2px 2px;background:var(--accent)}
+.browser-tab.dragging{opacity:.85;background:var(--bg4);z-index:2;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.browser-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.browser-tab-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12.5px var(--fb)}
+.browser-tab.loading .browser-favicon,.browser-tab.loading .browser-letter{animation:browserSpin 1s linear infinite}
+@keyframes browserSpin{to{transform:rotate(360deg)}}
+.browser-favicon{width:16px;height:16px;flex:none;object-fit:contain;border-radius:3px}
+.browser-letter{display:grid;place-items:center;width:16px;height:16px;flex:none;border-radius:4px;background:color-mix(in srgb,var(--accent) 22%,var(--bg4));color:var(--text);font:800 10px var(--fb)}
+.browser-tab-close,.browser-tab-sound{display:grid;place-items:center;width:20px;height:20px;flex:none;border:0;border-radius:5px;background:transparent;color:var(--text3);font-size:11px;cursor:pointer}
+.browser-tab-close:hover,.browser-tab-sound:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.browser-tab:not(.active):not(:hover) .browser-tab-close{visibility:hidden}
+.browser-newtab{flex:none;width:30px;height:28px;margin:0 0 3px 4px;border:0;border-radius:7px;background:transparent;color:var(--text3);font-size:19px;line-height:1;cursor:pointer}
+.browser-newtab:hover{background:var(--bg3);color:var(--text)}
+.browser-separate{display:flex;gap:6px;margin:0 0 4px auto;padding-left:10px;min-width:0;overflow:hidden}
+.browser-separate[hidden]{display:none}
+.browser-separate-chip{max-width:180px;height:26px;padding:0 10px;border:1px solid var(--border2);border-radius:13px;background:var(--bg3);color:var(--text2);font:600 11.5px var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.browser-separate-chip:hover{color:var(--text);border-color:var(--accent)}
+
+.browser-toolbar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg3);border-bottom:1px solid var(--border);flex:none}
+.browser-nav{display:flex;gap:2px;flex:none}
+.browser-btn{display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--text2);font-size:16px;line-height:1;cursor:pointer;transition:background-color .15s var(--ease-out),color .15s var(--ease-out)}
+.browser-btn:hover:not(:disabled){background:var(--bg4);color:var(--text)}
+.browser-btn:disabled{opacity:.35;cursor:default}
+.browser-btn:focus-visible,.browser-bookmark:focus-visible,.browser-tile:focus-visible,.browser-newtab:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.browser-btn.star.active{color:var(--amber)}
+.browser-btn.shield{font-size:13px;font-weight:700;font-family:var(--fm);white-space:nowrap}
+.browser-btn.shield.active{color:var(--green)}
+.browser-btn.shield.off{opacity:.55}
+.browser-btn.active{color:var(--accent)}
+.browser-address{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:34px;padding:0 3px 0 12px;border:1px solid var(--border2);border-radius:17px;background:var(--bg2);transition:border-color .15s var(--ease-out)}
+.browser-address:focus-within{border-color:var(--accent)}
+.browser-address input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--text);font:500 13.5px var(--fb)}
+.browser-address input::placeholder{color:var(--text3)}
+.browser-address .browser-btn{min-width:28px;height:28px;border-radius:14px}
+.browser-zoom{height:24px;padding:0 8px;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);color:var(--text2);font:600 11px var(--fm);cursor:pointer}
+.browser-zoom[hidden]{display:none}
+
+.browser-findbar{display:flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg3);border-bottom:1px solid var(--border);flex:none}
+.browser-findbar[hidden]{display:none}
+.browser-findbar input{width:min(320px,45vw);height:28px;padding:0 10px;border:1px solid var(--border2);border-radius:7px;background:var(--bg2);color:var(--text);font:500 13px var(--fb);outline:0}
+.browser-findbar input:focus{border-color:var(--accent)}
+.browser-find-count{min-width:44px;color:var(--text3);font:600 12px var(--fm);text-align:center}
+
+.browser-bookmarks{display:flex;align-items:center;gap:4px;min-height:34px;padding:3px 10px;background:var(--bg3);border-bottom:1px solid var(--border);overflow:hidden;flex:none}
+.browser-bookmark{display:flex;align-items:center;gap:6px;max-width:190px;height:26px;padding:0 9px 0 6px;border:0;border-radius:7px;background:transparent;color:var(--text2);font:600 12px var(--fb);white-space:nowrap;cursor:pointer;flex:none}
+.browser-bookmark span:last-child{overflow:hidden;text-overflow:ellipsis}
+.browser-bookmark:hover{background:var(--bg4);color:var(--text)}
+.browser-bookmark.more{margin-left:auto;padding:0 10px;color:var(--text3)}
+.browser-bookmark-game{display:flex;align-items:center;gap:3px;padding:2px 6px 2px 8px;margin-right:6px;border:1px solid color-mix(in srgb,var(--green) 28%,var(--border));border-radius:9px;background:color-mix(in srgb,var(--green) 7%,transparent);flex:none;min-width:0;max-width:60%;overflow:hidden}
+.browser-bookmark-game-title{color:var(--green);font:700 11.5px var(--fb);white-space:nowrap;margin-right:3px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.browser-bookmarks-empty{color:var(--text3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.browser-status{display:flex;align-items:center;gap:12px;padding:7px 14px;background:color-mix(in srgb,var(--coral) 12%,var(--bg3));border-bottom:1px solid color-mix(in srgb,var(--coral) 30%,var(--border));color:var(--text);font-size:13px;flex:none}
+.browser-status[hidden]{display:none}
+
+.browser-viewport{position:relative;flex:1;min-height:0;background:var(--bg)}
+.browser-start{position:absolute;inset:0;overflow:auto;padding:3.2rem 2rem}
+.browser-start[hidden]{display:none}
+.browser-start-title{font:800 26px var(--fh);letter-spacing:-.4px;text-align:center;margin-bottom:8px}
+.browser-start-empty{color:var(--text3);text-align:center;margin-bottom:1.6rem}
+.browser-start-empty[hidden]{display:none}
+.browser-start-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:980px;margin:1.6rem auto 0}
+.browser-tile{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:16px 10px 13px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3);color:var(--text);cursor:pointer;transition:border-color .15s var(--ease-out),transform .16s var(--ease-out)}
+.browser-tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.browser-tile-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--accent) 24%,var(--bg4));font:800 18px var(--fb)}
+.browser-tile-title{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 13px var(--fb)}
+.browser-tile-host{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text3);font:500 11px var(--fm)}
+
+.browser-detach-hint{display:none}
+body.browser-detaching .browser-detach-hint{display:block;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:500;padding:9px 16px;border:1px solid var(--accent);border-radius:20px;background:var(--bg3);color:var(--text);font:700 13px var(--fb);box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none}
+
+.browser-bookmark-modal{width:min(460px,92vw);display:flex;flex-direction:column;gap:4px}
+.browser-bookmark-modal .form-input{margin-bottom:8px}
+.browser-bookmark-help{color:var(--text3);font-size:12px;margin:-2px 0 4px}
+.browser-bookmark-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+.browser-bookmark-spacer{flex:1}
+
+/* A tab in its own window */
+body.browser-window{display:flex;flex-direction:column;width:calc(100vw / var(--app-scale,1));height:calc(100vh / var(--app-scale,1));min-height:0;overflow:hidden;background:var(--bg)}
+.bw-toolbar{display:flex;align-items:center;gap:6px;height:44px;padding:0 0 0 8px;background:var(--bg2);border-bottom:1px solid var(--border);-webkit-app-region:drag;flex:none}
+.bw-toolbar button,.bw-toolbar input,.bw-toolbar form{-webkit-app-region:no-drag}
+.bw-chip{display:flex;align-items:center;gap:7px;max-width:220px;min-width:80px;height:30px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg3);color:var(--text);cursor:grab;flex:0 1 220px}
+.bw-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12.5px var(--fb)}
+.browser-audio{-webkit-app-region:no-drag;cursor:pointer;font-size:12px}
+.bw-toolbar .browser-address{height:32px}
+.bw-toolbar .win-controls{height:100%;padding:0 6px}
+.bw-viewport{position:relative;flex:1;min-height:0}
+.browser-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text3);font-size:14px}
+.browser-empty[hidden]{display:none}
+.browser-window .browser-status{border-top:0}

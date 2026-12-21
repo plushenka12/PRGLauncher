@@ -44,6 +44,8 @@ let searchTimeout = null;
 const PRG_OWNER_UID='Qf6BCLccnvfJv5JEjROoxYlwhSv1';
 let fbApp=null,fbDb=null,fbAuth=null,fbUnsub=null,syncActive=false,syncDebounceTimer=null,currentUser=null,deniedAccountLogin=false;
 let documentGeneration=null,documentOrderIds=[],documentExpectedCount=0,sessionExpectedCount=0;
+// The Browser page (ui-browser.js); created once the page helpers exist.
+let browserUi=null;
 const profileStorage=createProfileStorage(localStorage,()=>currentUser);
 const syncTools=createFirebaseSyncTools();
 const documentTools=createDocumentSyncTools();
@@ -168,6 +170,7 @@ UI_COPY.push(['Сховище лаунчера на цьому ПК перепо
 UI_COPY.push(['Завершити сесію','End session'],['Запустити таймер','Start timer'],['Випадкова','Random'],['Чому не синхронізувалось?','Why is it not synced?'],['Рахується','Counted'],['Рахуватиметься з наступної синхронізації','Counted from the next sync'],['Ігнорується','Ignored'],['Доповнення або ще не грали','Add-on, or never played'],['Картка є, але не прив’язана','There is a card, but it is not linked'],['Картки немає','No card'],['Не ігнорувати','Stop ignoring'],['Картка для','Card for'],['Вибери картку…','Choose a card…'],['додати час, що вже є','add the time so far'],['Прив’язати','Link'],['Nintendo не повернула жодної гри','Nintendo returned no games'],['Увійти','Sign in'],['Підключимо твою Steam-бібліотеку','Let’s connect your Steam library'],['Це новий PRG Account. Встав посилання на Steam-профіль, щоб завантажити всю бібліотеку і вибрати ігри для PRGLauncher.','This is a new PRG Account. Paste your Steam profile link to load the whole library and choose games for PRGLauncher.'],['Зробити це пізніше','Do it later'],['Увійди, щоб створити персональне посилання','Sign in to create a personal link'],['Тема застосовується одразу та зберігається для наступних запусків.','The theme applies at once and is kept for the next starts.'],['Зберігає каталог, сесії, тему та списки ігнорування.','Saves the library, sessions, theme and ignore lists.'],['Перевірка доступна для встановленої версії.','The check is available in the installed version.'],['Знаходить жанри й теги для ігор, де їх ще немає.','Finds genres and tags for games that have none yet.'],['Оновлює HLTB і RAWG для всієї бібліотеки. Конфлікти та ігри без збігу з’являться нижче.','Refreshes HLTB and RAWG for the whole library. Conflicts and games without a match appear below.'],['Об’єднання дублікатів','Merging duplicates'],['Перевір назви, вибери основну картку та об’єднай джерела й сесії вручну. Останню операцію можна скасувати.','Check the names, choose the main card and merge sources and sessions by hand. The last merge can be undone.'],['Перевірити дублікати','Check duplicates'],['Скасувати останнє об’єднання','Undo the last merge'],['Дублікати бібліотеки','Library duplicates'],['Перевіряємо назви та джерела…','Checking names and sources…'],['Конфлікти метаданих','Metadata conflicts'],['Оберіть правильний збіг для кожної гри.','Choose the right match for each game.'],['Steam працює у фоні. Прогрес береться з його локальних файлів; якщо Steam ще не записав точний обсяг, лаунчер покаже стан без вигаданого відсотка.','Steam runs in the background. Progress comes from its local files; if Steam has not written the exact size yet, the launcher shows the state without an invented percentage.'],['Наявні Steam/Nintendo-сесії залишаться в цій самій картці.','Existing Steam/Nintendo sessions stay on the same card.'],['Буде зроблено запит до RAWG для кожної гри і оновлено жанри та теги англійською. Процес може зайняти хвилину для великої бібліотеки.','RAWG is asked about every game and its genres and tags are refreshed in English. A large library may take a minute.'],['Обробка...','Working...'],['— авто або вручну','— automatic or manual'],['Виконуваний файл','Executable'],['Змінити','Change'],['Робоча папка','Working folder'],['— необов’язково','— optional'],['Параметри запуску','Launch options'],['✕ Скинути','✕ Clear'],['Total Playtime (зміни напряму)','Total Playtime (edit directly)'],['Зміна цього поля замінить загальний playtime (сесії залишаться)','Changing this field replaces the total playtime (sessions stay)'],['Сесії (редагуй або видаляй)','Sessions (edit or delete)'],['Пароль (мінімум 6 символів)','Password (at least 6 characters)'],['Згорнути вікно','Minimize window'],['Розгорнути вікно','Maximize window'],['Пошук у бібліотеці','Search the library'],['Сортування','Sort'],['https://steamcommunity.com/id/твій-профіль','https://steamcommunity.com/id/your-profile'],['Розділи налаштувань','Settings sections'],['Оновити всі теги англійською','Refresh all tags in English'],['Закрити дублікати','Close duplicates'],['Закрити конфлікти','Close conflicts'],['напр. 1245620 (Elden Ring)','e.g. 1245620 (Elden Ring)'],['За замовчуванням — папка гри','The game’s folder by default'],['Напр. --fullscreen','E.g. --fullscreen'],['Не вдалося запустити гру з пристрою.','Could not start the game from this PC.'],['Не вдалося виконати дію через Steam.','Steam could not do that.'],['Додай першу сесію, щоб побачити історію.','Add a first session to see the story.']);
 UI_COPY.push(['Рік','Year'],['G   Продовжити з Google','G   Continue with Google']);
 UI_COPY.push(['Картинка рекапу','Recap picture'],['активних днів','active days'],['ігор зіграно','games played'],['Не вдалося створити картинку рекапу.','Could not make the recap picture.'],['QR-код','QR code'],['QR-код твоєї бібліотеки','QR code of your library'],['Наведи камеру телефону','Point a phone camera at it']);
+UI_COPY.push(...(window.BROWSER_COPY||[]));
 const UK_TEXT=new Map(UI_COPY.map(([uk,en])=>[en,uk]));
 const EN_TEXT=new Map(UI_COPY.map(([uk,en])=>[uk,en]));
 let currentLanguage=localStorage.getItem('gv-language')==='en'?'en':'uk';
@@ -320,6 +323,7 @@ function initFb(cfg) {
         return;
       }
       currentUser=user||null;games=[];renderGrid();updateStats();updateSessionBar();
+      browserUi?.setUser(currentUser);
       if(user){restoreCachedLibrary();hideLogin();}
       document.getElementById('backlog-import-modal').classList.add('hidden');document.getElementById('backloggd-import-modal').classList.add('hidden');
       nintendoHistoryData=[];nintendoPendingNotice=[];nintendoIgnoredIds=new Set();nintendoNotifiedIds=new Set();
@@ -1413,6 +1417,7 @@ function updateSessionBar(){
     header.classList.remove('has-session');
     document.getElementById('sb-timer').textContent='00:00:00';
   }
+  browserUi?.refreshGame();
   updateMiniBar();
 }
 
@@ -2088,7 +2093,7 @@ document.getElementById('library-search').addEventListener('keydown',event=>{
   else if(event.key==='Escape'&&event.target.value){event.preventDefault();event.stopPropagation();event.target.value='';libraryQuery='';renderGrid();}
 });
 document.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.altKey||event.metaKey||dialogOpen())return;
+  if(event.defaultPrevented||event.altKey||event.metaKey||dialogOpen()||document.getElementById('page-browser')?.classList.contains('active'))return;
   const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)||event.target.isContentEditable;
   if((event.ctrlKey&&!event.shiftKey&&event.code==='KeyF')||(!event.ctrlKey&&event.key==='/'&&!typing)){event.preventDefault();setMainPage('library');const search=document.getElementById('library-search');search.focus();search.select();}
   else if(event.ctrlKey&&!event.shiftKey&&event.code==='KeyN'&&!guestBlock()){event.preventDefault();openAddSourceModal();}
@@ -2637,6 +2642,10 @@ applyUiScale(localStorage.getItem('gv-ui-scale')||'1');
 applyLanguage(currentLanguage);
 const languageObserver=new MutationObserver(records=>{records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translateDom(node);else if(node.nodeType===Node.TEXT_NODE)translateDom(node.parentElement);}));});
 languageObserver.observe(document.body,{childList:true,subtree:true});
+browserUi=createBrowserUi({
+  api:window.launcher,t,getLanguage:()=>currentLanguage,getUser:()=>currentUser,getDb:()=>fbDb,fb:()=>window._fbImports,profileStorage,
+  getGames:()=>games,getRunningGame:()=>activeGameId?getGame(activeGameId)||null:null,isDialogOpen:dialogOpen,setMainPage,
+});
 window.launcher?.onSteamStatus?.(status=>{
   steamStatusCache.set(String(status.appId),status);
   updateMiniBar();

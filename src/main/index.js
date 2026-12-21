@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, screen, safeStorage, dialog, session, net, powerMonitor } = require('electron')
+const electron = require('electron')
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, screen, safeStorage, dialog, session, net, powerMonitor } = electron
 const { autoUpdater } = require('electron-updater')
 const path = require('path')
 const os = require('os')
@@ -26,6 +27,7 @@ const { pickAccent } = require('../renderer/accent-color')
 const { fileURLToPath, pathToFileURL } = require('url')
 const { createCoverCache, MAX_BYTES: COVER_MAX_BYTES } = require('./cover-cache')
 const { launchIdFrom, cleanGames: cleanJumpGames, pngToIco, findSteamIcon, buildItems: buildJumpItems } = require('./jump-list')
+const { createBrowser } = require('./browser')
 // The owner's server: guest site and the RAWG/Steam functions. The old Netlify
 // host stays accepted for links while it is still up.
 const PRG_SITE_ORIGIN = 'https://prg.145-241-163-181.sslip.io'
@@ -1726,6 +1728,16 @@ handleFromMain('n3ds:takePending', () => {
   return pending
 })
 
+// ── BUILT-IN BROWSER ──────────────────────────────────────────────────────
+const browser = createBrowser({
+  electron, getMainWindow: () => mainWindow, userDataDir: app.getPath('userData'), fs, path,
+  chromeHtml: path.join(__dirname, '..', 'renderer', 'browser-window.html'),
+  chromePreload: path.join(__dirname, '..', 'preload', 'browser-window.js'),
+  icon: path.join(__dirname, '..', '..', 'assets', process.platform === 'darwin' ? 'icon.icns' : 'icon.ico'),
+  attachNavigationGuard, writeJsonAtomic: (file, value) => writeJsonAtomic(file, value),
+})
+browser.registerIpc(handleFromMain)
+
 ipcMain.on('mini:pause', (event) => {
   if (!isMiniBarSender(event)) return
   mainWindow?.webContents.send('mini:pause')
@@ -1766,6 +1778,13 @@ function createWindow() {
     e.preventDefault()
     mainWindow.hide()      // minimize to tray instead of closing
   })
+  // A video playing in the Browser page goes picture-in-picture when the
+  // launcher is hidden or minimized, and comes back when it is shown.
+  mainWindow.on('hide', () => browser.onMainWindowHidden())
+  mainWindow.on('minimize', () => browser.onMainWindowHidden())
+  mainWindow.on('show', () => browser.onMainWindowShown())
+  mainWindow.on('restore', () => browser.onMainWindowShown())
+  mainWindow.on('app-command', (_, command) => browser.appCommand(command))
 }
 
 // ── TRAY ──────────────────────────────────────────────────────────────────
@@ -1881,6 +1900,7 @@ app.whenReady().then(() => {
 app.on('before-quit', () => {
   isQuitting = true
   fullscreenWatch.stop()
+  browser.shutdown()
   monitorRunner.stop()
   if (steamMonitorTimer) { clearInterval(steamMonitorTimer); steamMonitorTimer = null }
   stopSteamActivity()
