@@ -101,3 +101,6 @@ body.browser-window{display:flex;flex-direction:column;width:calc(100vw / var(--
 .browser-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text3);font-size:14px}
 .browser-empty[hidden]{display:none}
 .browser-window .browser-status{border-top:0}
+
+/* In the launcher the browser sits in the same canvas as the other pages. */
+body.has-rail #page-browser.active{border-top:1px solid var(--edge);border-left:1px solid var(--edge);border-top-left-radius:14px;overflow:hidden}

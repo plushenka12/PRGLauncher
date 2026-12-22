@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./browser.css">
 </head>
-<body>
+<body class="has-rail">
 <div id="app-live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="login-overlay">
     <div class="login-box">
@@ -49,12 +49,12 @@
   </div>
 </div>
 
-<div class="main-tabs">
-  <button class="main-tab active" data-page="library">Library</button>
-  <button class="main-tab" data-page="downloads">Downloads</button>
-  <button class="main-tab" data-page="browser">Браузер</button>
-  <button class="main-tab" data-page="stats">Statistics</button>
-</div>
+<nav class="main-tabs">
+  <button class="main-tab active" data-page="library" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="main-tab-label">Library</span></button>
+  <button class="main-tab" data-page="downloads" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="main-tab-label">Downloads</span></button>
+  <button class="main-tab" data-page="browser" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="main-tab-label">Браузер</span></button>
+  <button class="main-tab" data-page="stats" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="main-tab-label">Statistics</span></button>
+</nav>
 
 <main>
   <!-- LIBRARY PAGE -->
@@ -66,6 +66,7 @@
     <div class="library-controls">
       <input class="library-search" id="library-search" type="search" placeholder="Пошук у бібліотеці…" aria-label="Пошук у бібліотеці">
       <select class="filter-select" id="library-sort" title="Сортування" aria-label="Сортування"><option value="recent">Остання сесія</option><option value="time">Найбільше часу</option><option value="title">Назва A–Я</option><option value="added">Нещодавно додані</option></select>
+      <label class="card-size-control" data-tooltip="Розмір карток"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg><input type="range" id="card-size" min="180" max="360" step="10" value="230" aria-label="Розмір карток"><svg class="large" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2"/></svg></label>
       <button class="btn btn-ghost btn-sm" id="random-backlog-btn" type="button" title="Випадкова гра з беклогу">🎲 З беклогу</button>
       <button class="btn btn-ghost btn-sm" id="filter-toggle" type="button" aria-controls="library-extra-filters" aria-expanded="false">Фільтри</button>
     </div>
@@ -109,6 +110,10 @@
       <label class="quickplay-filter"><input type="checkbox" id="quickplay-toggle"> <span>Показувати швидкі ігри</span></label>
       <span id="filter-count" style="font-size:12px;color:var(--text3);font-family:var(--fm);margin-left:4px"></span>
     </div>
+    <section class="playing-row" id="playing-row" hidden aria-labelledby="playing-row-title">
+      <div class="playing-row-title" id="playing-row-title">Граю зараз</div>
+      <div class="playing-row-cards" id="playing-row-cards"></div>
+    </section>
     <div class="stats-row">
       <div class="stat-card"><div class="stat-label">Total Games</div><div class="stat-value" id="stat-total">0</div></div>
       <div class="stat-card"><div class="stat-label">Total Playtime</div><div class="stat-value" id="stat-playtime">0<span>h</span></div></div>
