@@ -6,6 +6,9 @@
 set -euo pipefail
 
 HOST=prg.145-241-163-181.sslip.io
+# The address people see. It has its own nginx file and certificate, so trouble
+# with DuckDNS leaves the first address, which launchers call, working.
+PUBLIC_HOST=prglauncher.duckdns.org
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 APP=/opt/prglauncher
 WEB=/var/www/prglauncher
@@ -50,13 +53,23 @@ fi
 if ! sudo test -d "/etc/letsencrypt/live/$HOST"; then
   sudo certbot --nginx -d "$HOST" --non-interactive --agree-tos --register-unsafely-without-email --redirect
 fi
+if [ ! -f /etc/nginx/sites-available/prglauncher-public ]; then
+  sed -E "/^limit_req_zone/d; s/server_name .*;/server_name $PUBLIC_HOST;/" "$SRC/server/nginx-prglauncher.conf" | sudo tee /etc/nginx/sites-available/prglauncher-public >/dev/null
+  sudo ln -sf /etc/nginx/sites-available/prglauncher-public /etc/nginx/sites-enabled/prglauncher-public
+  sudo nginx -t
+  sudo systemctl reload nginx
+fi
+if ! sudo test -d "/etc/letsencrypt/live/$PUBLIC_HOST"; then
+  # The first address must be updated even when this certificate is refused.
+  sudo certbot --nginx -d "$PUBLIC_HOST" --non-interactive --agree-tos --register-unsafely-without-email --redirect || echo "No certificate for $PUBLIC_HOST yet"
+fi
 # Compression, and HTTP/2 on this site's HTTPS server (certbot wrote it without).
 sudo install -m 644 "$SRC/server/nginx-performance.conf" /etc/nginx/conf.d/prglauncher-performance.conf
-sudo sed -i -E '/http2/! s/^(\s*listen (\[::\]:)?443 ssl)( ipv6only=on)?;/\1 http2\3;/' /etc/nginx/sites-available/prglauncher
+sudo sed -i -E '/http2/! s/^(\s*listen (\[::\]:)?443 ssl)( ipv6only=on)?;/\1 http2\3;/' /etc/nginx/sites-available/prglauncher /etc/nginx/sites-available/prglauncher-public
 # A site installed before 1.4.0 has no cache rule yet.
 grep -q 'expires -1;' /etc/nginx/sites-available/prglauncher || sudo sed -i -E 's/^(\s*)charset utf-8;/&\n\1expires -1;/' /etc/nginx/sites-available/prglauncher
 sudo nginx -t && sudo systemctl reload nginx
 
 sleep 1
 systemctl is-active prglauncher-functions
-echo "Site: https://$HOST/"
+echo "Site: https://$PUBLIC_HOST/ and https://$HOST/"

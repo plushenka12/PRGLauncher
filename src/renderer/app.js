@@ -230,7 +230,7 @@ function storeLocalLibrary(){
 }
 const save = (options={}) => {skipMergeOnce=false;games=schema.migrateGames(games);games.forEach(game=>{if(game.status==='Sessions')game.status='QuickPlay';if(typeof ensureGameSources==='function')ensureGameSources(game);(game.sessions||[]).forEach(session=>{if(!session.source)session.source=game.steamAppId?'steam':game.nintendoTitleId?'nintendo-sync':'manual';});});storeLocalLibrary();const undo=document.getElementById('undo-merge-btn');if(undo)undo.disabled=!localStorage.getItem(profileStorageKey('gv-last-merge-backup'));window.launcher?.trackSteamApps?.(games.map(g=>g.steamAppId).filter(Boolean));if(options.publish!==false)queueLibrarySync();};
 // The guest site on the owner's server.
-const PRG_SITE_HOST='prg.145-241-163-181.sslip.io';
+const PRG_SITE_HOST='prglauncher.duckdns.org';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 const getGame = id => games.find(g => g.id === id);
 const PLATFORM_ICONS = {'PC':'🖥️','Nintendo Switch':'🎮','Nintendo 3DS':'🕹️','PS3':'🎯','Other':'📦'};

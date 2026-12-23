@@ -111,7 +111,7 @@ test('the profile QR and the recap picture are made on this PC', { skip: !execut
   await withBrowser(async browser => {
     const page = await open(browser);
     await page.evaluate(() => openProfileQr());
-    assert.equal(await page.locator('#qr-link').textContent(), 'https://prg.145-241-163-181.sslip.io/');
+    assert.equal(await page.locator('#qr-link').textContent(), 'https://prglauncher.duckdns.org/');
     const box = await page.locator('.qr-modal').boundingBox();
     assert.ok(box.y >= 0 && box.y + box.height <= 760);
     await page.keyboard.press('Escape');

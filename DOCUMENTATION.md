@@ -126,7 +126,7 @@ Steam працює як бекенд, а не як головний інтерф
 ### Публікація
 
 Сайт і серверні функції працюють на власному сервері Oracle за адресою
-`https://prg.145-241-163-181.sslip.io/`; оновлення — `bash scripts/deploy-oracle.sh`,
+`https://prglauncher.duckdns.org/`; оновлення — `bash scripts/deploy-oracle.sh`,
 подробиці в [`server/README.md`](server/README.md). Старий сайт
 `prgtracker.netlify.app` лишається, доки всі ПК не оновляться до версії з новою адресою.
 
@@ -185,7 +185,7 @@ OpenID, Firestore Rules та синхронізації без конфлікт�
 
 Після входу через PRG Account лаунчер зберігає каталог у персональному
 Firebase-профілі та створює dashboard-посилання формату
-`https://prg.145-241-163-181.sslip.io/?u={profileId}`. Ідентифікатор у URL —
+`https://prglauncher.duckdns.org/?u={profileId}`. Ідентифікатор у URL —
 публічний і використовується лише для читання статистичного snapshot.
 
 ## Мова та вигляд

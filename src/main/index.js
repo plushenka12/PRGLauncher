@@ -32,7 +32,8 @@ const { createBrowser } = require('./browser')
 // The owner's server: guest site and the RAWG/Steam functions. The old Netlify
 // host stays accepted for links while it is still up.
 const PRG_SITE_ORIGIN = 'https://prg.145-241-163-181.sslip.io'
-const PRG_SITE_HOSTS = new Set([new URL(PRG_SITE_ORIGIN).hostname, 'prgtracker.netlify.app'])
+// Server calls stay on the address that needs no DuckDNS; links use the short one.
+const PRG_SITE_HOSTS = new Set(['prglauncher.duckdns.org', new URL(PRG_SITE_ORIGIN).hostname, 'prgtracker.netlify.app'])
 const steamLibraryArt = createSteamLibraryArt({ fs, getSteamPath: () => steamPath })
 
 // Keep the Windows app identity and packaged process name discoverable.
