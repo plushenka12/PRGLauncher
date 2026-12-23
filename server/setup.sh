@@ -53,6 +53,8 @@ fi
 # Compression, and HTTP/2 on this site's HTTPS server (certbot wrote it without).
 sudo install -m 644 "$SRC/server/nginx-performance.conf" /etc/nginx/conf.d/prglauncher-performance.conf
 sudo sed -i -E '/http2/! s/^(\s*listen (\[::\]:)?443 ssl)( ipv6only=on)?;/\1 http2\3;/' /etc/nginx/sites-available/prglauncher
+# A site installed before 1.4.0 has no cache rule yet.
+grep -q 'expires -1;' /etc/nginx/sites-available/prglauncher || sudo sed -i -E 's/^(\s*)charset utf-8;/&\n\1expires -1;/' /etc/nginx/sites-available/prglauncher
 sudo nginx -t && sudo systemctl reload nginx
 
 sleep 1

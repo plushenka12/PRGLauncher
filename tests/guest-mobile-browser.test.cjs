@@ -65,6 +65,15 @@ test('the app manifest and service worker match the site', () => {
   assert.doesNotMatch(sw, /firestore\.googleapis|netlify\/functions/, 'data requests are not intercepted');
 });
 
+test('a new page never uses the styles and scripts of an older version', () => {
+  const site = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  for (const file of ['fonts.css', 'stats-view.css', 'library.css', 'stats-view.js', 'library.js', 'recap.js']) assert.match(site, new RegExp(`"\\./${file.replace('.', '\\.')}\\?v=[\\d.]+"`), file);
+  const server = path.join(__dirname, '..', 'server');
+  assert.match(fs.readFileSync(path.join(server, 'nginx-prglauncher.conf'), 'utf8'), /^\s*expires -1;/m);
+  assert.match(fs.readFileSync(path.join(server, 'setup.sh'), 'utf8'), /expires -1;/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), /cache: 'no-cache'/);
+});
+
 test('the library fits phones and the Back button closes a game', { skip: !executablePath }, async () => {
   await withSite(async (browser, base) => {
     for (const width of [320, 375, 430, 768]) {

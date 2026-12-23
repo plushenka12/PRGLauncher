@@ -25,5 +25,5 @@ module.exports = [
   { files: ['src/main/**/*.js', 'src/preload/**/*.js', 'server/**/*.cjs', 'netlify/**/*.js', 'scripts/**/*.cjs'], languageOptions: { sourceType: 'commonjs', ecmaVersion: 'latest', globals: node }, rules },
   { files: ['src/renderer/**/*.js'], languageOptions: { sourceType: 'script', ecmaVersion: 'latest', globals: { ...browser, module: 'readonly', PRGReviewMarkdown: 'readonly', ...published('src/renderer'), ...topLevel('src/renderer', ['app.js', 'game-utils.js']) } }, rules: { ...rules, 'no-redeclare': ['error', { builtinGlobals: false }] } },
   { files: ['src/renderer/firebase-entry.js'], languageOptions: { sourceType: 'module', ecmaVersion: 'latest', globals: browser } },
-  { files: ['web-dashboard/*.js'], languageOptions: { sourceType: 'script', ecmaVersion: 'latest', globals: { ...browser, self: 'readonly', caches: 'readonly', PRGLibrary: 'readonly', PRGReviewMarkdown: 'readonly' } }, rules },
+  { files: ['web-dashboard/*.js'], languageOptions: { sourceType: 'script', ecmaVersion: 'latest', globals: { ...browser, self: 'readonly', caches: 'readonly', Request: 'readonly', PRGLibrary: 'readonly', PRGReviewMarkdown: 'readonly' } }, rules },
 ];

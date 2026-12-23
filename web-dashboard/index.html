@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b18"><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./clover.svg"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PRG">
   <title>PRGLauncher — моя бібліотека</title>
-  <link rel="stylesheet" href="./fonts.css">
-  <link rel="stylesheet" href="./stats-view.css">
-  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./fonts.css?v=1.4.0">
+  <link rel="stylesheet" href="./stats-view.css?v=1.4.0">
+  <link rel="stylesheet" href="./library.css?v=1.4.0">
 </head>
 <body>
   <nav class="prg-tabbar" aria-label="Розділи">
@@ -14,7 +14,7 @@
     <button type="button" id="tab-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Поділитися</span></button>
   </nav>
   <div class="page">
-    <header class="brand"><img src="./clover.svg" alt=""><b>PRG<span>Launcher</span></b></header>
+    <header class="brand"><img src="./clover.svg" width="24" height="24" alt=""><b>PRG<span>Launcher</span></b></header>
     <main id="library">
       <header class="library-head"><div><h1>Моя бібліотека</h1><p id="library-updated">Завантажуємо дані…</p></div><div class="library-overview" id="library-overview"></div></header>
       <section class="library-now" id="library-now" aria-labelledby="library-now-title" hidden><h2 id="library-now-title">Зараз граю</h2><div class="library-now-row" id="library-now-row"></div></section>
@@ -42,9 +42,9 @@
   <script src="./review-markdown.js"></script>
   <script src="./qr.js"></script>
   <script src="./recap-image.js"></script>
-  <script src="./stats-view.js"></script>
-  <script src="./library.js"></script>
-  <script src="./recap.js"></script>
+  <script src="./stats-view.js?v=1.4.0"></script>
+  <script src="./library.js?v=1.4.0"></script>
+  <script src="./recap.js?v=1.4.0"></script>
   <script>PRGLibrary.boot();</script>
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js';
