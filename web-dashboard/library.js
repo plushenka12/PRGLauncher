@@ -21,7 +21,7 @@
   }
   function coverEl(game) { const holder = document.createElement('template'); holder.innerHTML = cover(game); return holder.content.firstChild; }
   function card(game) {
-    return `<button class="library-card" type="button" data-game="${state.games.indexOf(game)}" data-status-color="${game.status}" aria-label="${esc(game.title)}, ${labels[game.status]}"><span class="library-cover">${cover(game)}</span><span class="library-badge">${labels[game.status]}</span>${game.rating == null ? '' : `<span class="library-rating">★ ${number(game.rating)}</span>`}<span class="library-card-info"><span class="library-card-title">${esc(game.title)}</span><span class="library-card-meta">${game.playtime ? `${hours(game.playtime)} · ${sessionsText(game.sessions)}` : 'Ще не грав'}</span></span></button>`;
+    return `<button class="library-card" type="button" data-game="${state.games.indexOf(game)}" data-status-color="${game.status}" aria-label="${esc(game.title)}, ${labels[game.status]}"><span class="library-cover">${cover(game)}</span><span class="library-badge">${labels[game.status]}</span>${game.rating == null ? '' : `<span class="library-rating">★ ${number(game.rating)}</span>`}<span class="library-card-info"><span class="library-card-title">${esc(game.title)}</span><span class="library-card-meta">${game.playtime ? `${hours(game.playtime)}${game.sessions ? ` · ${sessionsText(game.sessions)}` : ''}` : 'Ще не грав'}</span></span></button>`;
   }
   function normalizedGame(game) {
     if (!game || typeof game.title !== 'string' || !game.title.trim()) return null;

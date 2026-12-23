@@ -79,7 +79,22 @@
         finally { button.disabled = false; }
       }
     });
+    fitHero(root.querySelector('.ys-hero > img'));
     return true;
+  }
+
+  // A small store picture would be stretched over the whole banner: it stays
+  // whole on the right, over a blurred copy of itself.
+  function fitHero(image) {
+    if (!image) return;
+    const check = () => {
+      if (!image.naturalWidth || image.naturalWidth >= 1000 || !image.isConnected || image.nextElementSibling?.matches('.hero-whole')) return;
+      const whole = image.cloneNode();
+      whole.className = 'hero-whole';
+      image.classList.add('hero-blur');
+      image.after(whole);
+    };
+    if (image.complete) check(); else image.addEventListener('load', check, { once: true });
   }
 
   global.PRGRecap = { render };
