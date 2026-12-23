@@ -111,6 +111,38 @@
     renderGameHistory(game);
   }
 
+  // The card's art flies into the window's banner, and back when it closes.
+  // Returns false when there is nothing to fly: no art, the card is off the
+  // screen, or the system asks for less motion.
+  function flyCover(card, banner, { reverse = false } = {}) {
+    document.querySelector('.cover-flight')?.remove();
+    const image = card?.querySelector('img');
+    if (!banner || !image?.complete || !image.naturalWidth || global.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const small = card.getBoundingClientRect(), large = banner.getBoundingClientRect ? banner.getBoundingClientRect() : banner;
+    if (!small.width || !large.width || small.bottom <= 0 || small.top >= global.innerHeight) return false;
+    const ghost = document.createElement('div');
+    ghost.className = 'cover-flight';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.width = '100px';
+    const picture = document.createElement('img');
+    picture.src = image.currentSrc || image.src;
+    picture.alt = '';
+    ghost.append(picture);
+    document.body.append(ghost);
+    // The interface scale is a page zoom: how many screen pixels one CSS pixel is.
+    const scale = ghost.getBoundingClientRect().width / 100 || 1;
+    const frame = (box, radius) => ({ left: `${box.left / scale}px`, top: `${box.top / scale}px`, width: `${box.width / scale}px`, height: `${box.height / scale}px`, borderRadius: radius });
+    const frames = [frame(small, '12px'), frame(large, '16px 16px 0 0')];
+    if (reverse) frames.reverse();
+    const duration = reverse ? 300 : 360;
+    const flight = ghost.animate([{ ...frames[0], opacity: 1, easing: 'cubic-bezier(.22,1,.36,1)' }, { ...frames[1], opacity: 1, offset: 0.7 }, { ...frames[1], opacity: 0 }],
+      { duration, fill: 'both' });
+    // The banner's own art waits under the flying one, so it is never seen twice.
+    if (!reverse) banner.querySelector('img')?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.65 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], { duration });
+    flight.onfinish = flight.oncancel = () => ghost.remove();
+    return true;
+  }
+
   function scrollWheel(event, overlay) {
     if (overlay.classList.contains('hidden')) return;
     const body = overlay.querySelector('.detail-body');
@@ -155,5 +187,5 @@
     return { open, close, onKeydown };
   }
 
-  global.createGameDetailUi = () => ({ renderGameDetail, renderGameStats, dailyPlay, scrollWheel, createFocusController });
+  global.createGameDetailUi = () => ({ renderGameDetail, renderGameStats, dailyPlay, flyCover, scrollWheel, createFocusController });
 })(window);

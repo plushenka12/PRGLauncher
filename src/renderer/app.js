@@ -66,6 +66,7 @@ const importModalUi=createImportModalUi({translate:t});
 const historyUi=createGameHistoryUi();
 const a11yUi=createA11yUi();
 const feedbackUi=createFeedbackUi();
+const statsUi=window.createStatsUi();
 const yearStats=createYearStats();
 const schema=createSchemaMigrations();
 const canonical=createCanonicalModel();
@@ -168,7 +169,8 @@ UI_COPY.push(['Монітор → ПК','Monitor → PC'],['Монітор → S
 UI_COPY.push(['Вхід Switch','Switch input'],['Перемкнути на Switch','Switch to the console'],['Повернути на ПК','Back to the PC'],['Перевірити монітори','Check monitors'],['Перевіряю монітори…','Checking monitors…'],['Жоден монітор не відповідає по DDC/CI. Увімкни DDC/CI у меню монітора й натисни «Перевірити монітори».','No monitor answers over DDC/CI. Turn DDC/CI on in the monitor’s menu and press “Check monitors”.'],['Не вдалося прочитати монітори.','Could not read the monitors.'],['без DDC/CI','no DDC/CI'],['зараз','now'],['Перемикаю монітор…','Switching the monitor…'],['Монітор перемкнено:','Monitor switched:'],['Монітор не прийняв команду. Перевір DDC/CI і вибраний вхід.','The monitor refused the command. Check DDC/CI and the chosen input.'],['Вибраний монітор не знайдено — натисни «Перевірити монітори».','The chosen monitor is not found — press “Check monitors”.'],['Невідомо, на якому вході ПК: спершу перемкни на Switch із лаунчера.','The PC’s input is not known yet: switch to the console from the launcher first.'],['Спершу вибери монітор.','Choose a monitor first.'],['Не вдалося перемкнути монітор.','Could not switch the monitor.']);
 UI_COPY.push(['Випадкова гра з беклогу','Random backlog game'],['Відкрити гру','Open game'],['🎲 Ще раз','🎲 Again'],['Беклог порожній','The backlog is empty'],['У беклозі немає ігор за цими фільтрами','No backlog games match these filters'],['Ігор у беклозі:','Games in the backlog:'],['Ігор у беклозі за фільтрами:','Backlog games matching the filters:'],['награно','played']);
 UI_COPY.push(['Сховище лаунчера на цьому ПК переповнене. Зміни збережено в хмарі, але не локально — зроби резервну копію в налаштуваннях.','The launcher storage on this PC is full. Changes are saved to the cloud but not locally — make a backup in Settings.']);
-UI_COPY.push(['Уся історія','Full history'],['Показати менше','Show less'],['Моя оцінка','My rating'],['Мій відгук','My review'],['Прогрес за HowLongToBeat','HowLongToBeat progress'],['+ Сесія','+ Session'],['Видалити гру','Delete game'],['Відгуку ще немає.','No review yet.']);
+UI_COPY.push(['Календар року','Year calendar'],['Дні тижня','Days of the week'],['Рекорди року','Records of the year'],['Найкращий день тижня','Best day of the week'],['активний день','active day'],['активні дні','active days'],['менше','less'],['більше','more'],['Без ігор','No play']);
+UI_COPY.push(['Гру видалено','Game deleted'],['Повернути','Undo'],['Уся історія','Full history'],['Показати менше','Show less'],['Моя оцінка','My rating'],['Мій відгук','My review'],['Прогрес за HowLongToBeat','HowLongToBeat progress'],['+ Сесія','+ Session'],['Видалити гру','Delete game'],['Відгуку ще немає.','No review yet.']);
 UI_COPY.push(['Нещодавно грав','Recently played'],['Зараз','Now'],['Ще не грав','Not played yet'],['Таймер','Timer'],['Меню гри','Game menu'],['Розмір карток','Card size'],['Завершити сесію','End session'],['Запустити таймер','Start timer'],['Випадкова','Random'],['Чому не синхронізувалось?','Why is it not synced?'],['Рахується','Counted'],['Рахуватиметься з наступної синхронізації','Counted from the next sync'],['Ігнорується','Ignored'],['Доповнення або ще не грали','Add-on, or never played'],['Картка є, але не прив’язана','There is a card, but it is not linked'],['Картки немає','No card'],['Не ігнорувати','Stop ignoring'],['Картка для','Card for'],['Вибери картку…','Choose a card…'],['додати час, що вже є','add the time so far'],['Прив’язати','Link'],['Nintendo не повернула жодної гри','Nintendo returned no games'],['Увійти','Sign in'],['Підключимо твою Steam-бібліотеку','Let’s connect your Steam library'],['Це новий PRG Account. Встав посилання на Steam-профіль, щоб завантажити всю бібліотеку і вибрати ігри для PRGLauncher.','This is a new PRG Account. Paste your Steam profile link to load the whole library and choose games for PRGLauncher.'],['Зробити це пізніше','Do it later'],['Увійди, щоб створити персональне посилання','Sign in to create a personal link'],['Тема застосовується одразу та зберігається для наступних запусків.','The theme applies at once and is kept for the next starts.'],['Зберігає каталог, сесії, тему та списки ігнорування.','Saves the library, sessions, theme and ignore lists.'],['Перевірка доступна для встановленої версії.','The check is available in the installed version.'],['Знаходить жанри й теги для ігор, де їх ще немає.','Finds genres and tags for games that have none yet.'],['Оновлює HLTB і RAWG для всієї бібліотеки. Конфлікти та ігри без збігу з’являться нижче.','Refreshes HLTB and RAWG for the whole library. Conflicts and games without a match appear below.'],['Об’єднання дублікатів','Merging duplicates'],['Перевір назви, вибери основну картку та об’єднай джерела й сесії вручну. Останню операцію можна скасувати.','Check the names, choose the main card and merge sources and sessions by hand. The last merge can be undone.'],['Перевірити дублікати','Check duplicates'],['Скасувати останнє об’єднання','Undo the last merge'],['Дублікати бібліотеки','Library duplicates'],['Перевіряємо назви та джерела…','Checking names and sources…'],['Конфлікти метаданих','Metadata conflicts'],['Оберіть правильний збіг для кожної гри.','Choose the right match for each game.'],['Steam працює у фоні. Прогрес береться з його локальних файлів; якщо Steam ще не записав точний обсяг, лаунчер покаже стан без вигаданого відсотка.','Steam runs in the background. Progress comes from its local files; if Steam has not written the exact size yet, the launcher shows the state without an invented percentage.'],['Наявні Steam/Nintendo-сесії залишаться в цій самій картці.','Existing Steam/Nintendo sessions stay on the same card.'],['Буде зроблено запит до RAWG для кожної гри і оновлено жанри та теги англійською. Процес може зайняти хвилину для великої бібліотеки.','RAWG is asked about every game and its genres and tags are refreshed in English. A large library may take a minute.'],['Обробка...','Working...'],['— авто або вручну','— automatic or manual'],['Виконуваний файл','Executable'],['Змінити','Change'],['Робоча папка','Working folder'],['— необов’язково','— optional'],['Параметри запуску','Launch options'],['✕ Скинути','✕ Clear'],['Total Playtime (зміни напряму)','Total Playtime (edit directly)'],['Зміна цього поля замінить загальний playtime (сесії залишаться)','Changing this field replaces the total playtime (sessions stay)'],['Сесії (редагуй або видаляй)','Sessions (edit or delete)'],['Пароль (мінімум 6 символів)','Password (at least 6 characters)'],['Згорнути вікно','Minimize window'],['Розгорнути вікно','Maximize window'],['Пошук у бібліотеці','Search the library'],['Сортування','Sort'],['https://steamcommunity.com/id/твій-профіль','https://steamcommunity.com/id/your-profile'],['Розділи налаштувань','Settings sections'],['Оновити всі теги англійською','Refresh all tags in English'],['Закрити дублікати','Close duplicates'],['Закрити конфлікти','Close conflicts'],['напр. 1245620 (Elden Ring)','e.g. 1245620 (Elden Ring)'],['За замовчуванням — папка гри','The game’s folder by default'],['Напр. --fullscreen','E.g. --fullscreen'],['Не вдалося запустити гру з пристрою.','Could not start the game from this PC.'],['Не вдалося виконати дію через Steam.','Steam could not do that.'],['Додай першу сесію, щоб побачити історію.','Add a first session to see the story.']);
 UI_COPY.push(['Рік','Year'],['G   Продовжити з Google','G   Continue with Google']);
 UI_COPY.push(['Картинка рекапу','Recap picture'],['активних днів','active days'],['ігор зіграно','games played'],['Не вдалося створити картинку рекапу.','Could not make the recap picture.'],['QR-код','QR code'],['QR-код твоєї бібліотеки','QR code of your library'],['Наведи камеру телефону','Point a phone camera at it']);
@@ -240,10 +242,12 @@ function fmtTime(ms) {
 }
 function fmtHours(ms){const h=ms/3600000;const uk=currentLanguage==='uk';return h<1?Math.round(ms/60000)+(uk?' хв':'m'):h.toFixed(1)+(uk?' год':'h')}
 // "2 год 31 хв": whole minutes, without a zero part.
+function fmtHoursShort(ms){return ms<36000000?fmtHours(ms):Math.round(ms/3600000)+(currentLanguage==='en'?'h':' год');}
 function fmtDuration(ms){const total=Math.max(1,Math.round(ms/60000)),h=Math.floor(total/60),m=total%60,en=currentLanguage==='en';return[h?h+(en?'h':' год'):'',m?m+(en?'m':' хв'):''].filter(Boolean).join(' ');}
 function fmtDateTime(ts){return ts?new Date(ts).toLocaleString(currentLanguage==='en'?'en-US':'uk-UA',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';}
 function fmtDate(ts){if(!ts)return'—';return new Date(ts).toLocaleDateString(currentLanguage==='en'?'en-US':'uk-UA',{day:'2-digit',month:'short',year:'numeric'})}
 function gameCountText(count){if(currentLanguage==='en')return `${count} ${count===1?'game':'games'}`;const mod10=count%10,mod100=count%100;return `${count} ${mod10===1&&mod100!==11?'гра':mod10>=2&&mod10<=4&&(mod100<12||mod100>14)?'гри':'ігор'}`;}
+function dayCountText(count){if(currentLanguage==='en')return `${count} ${count===1?'day':'days'}`;const mod10=count%10,mod100=count%100;return `${count} ${mod10===1&&mod100!==11?'день':mod10>=2&&mod10<=4&&(mod100<12||mod100>14)?'дні':'днів'}`;}
 function sessionCountText(count){if(currentLanguage==='en')return `${count} ${count===1?'session':'sessions'}`;const mod10=count%10,mod100=count%100;return `${count} ${mod10===1&&mod100!==11?'сесія':mod10>=2&&mod10<=4&&(mod100<12||mod100>14)?'сесії':'сесій'}`;}
 function getGameYear(g){return new Date(g.added||Date.now()).getFullYear()}
 
@@ -1403,7 +1407,7 @@ function openGameMenu(gameId,x,y,opener,inDetail=false){
   }else{
   if(activeGameId===gameId)add('Завершити сесію',()=>stopTimer(false));
   else add(game.steamAppId||game.localExecutable?'Грати':'Запустити таймер',()=>launchAndTrack(gameId));
-  add('Відкрити гру',()=>openDetail(gameId));
+  add('Відкрити гру',()=>openDetail(gameId,opener?.closest?.('.game-card')));
   add('Редагувати',()=>openEditModal(gameId));
   line();
   GAME_STATUSES.forEach(status=>add(status,()=>setGameStatus(gameId,status),status===game.status));
@@ -1446,8 +1450,8 @@ function playingRowColumns(){const width=document.getElementById('playing-row')?
 function playingCard(game){
   const isActive=game.id===activeGameId,en=currentLanguage==='en';
   const card=document.createElement('article');card.className='playing-card'+(isActive?' is-playing':'');card.dataset.id=game.id;card.tabIndex=0;card.setAttribute('aria-label',game.title||'Game');
-  card.onclick=()=>openDetail(game.id);
-  card.onkeydown=event=>{if((event.key==='Enter'||event.key===' ')&&event.target===card){event.preventDefault();openDetail(game.id);}};
+  card.onclick=()=>openDetail(game.id,card);
+  card.onkeydown=event=>{if((event.key==='Enter'||event.key===' ')&&event.target===card){event.preventDefault();openDetail(game.id,card);}};
   const art=document.createElement('div');art.className='playing-card-art';
   const hero=artFor(game)?.hero;
   if(hero){const img=document.createElement('img');img.decoding='async';img.src=hero;img.alt='';img.onerror=()=>img.replaceWith(coverEl(game));art.appendChild(img);}else art.appendChild(coverEl(game));
@@ -1821,7 +1825,9 @@ function renderReviewEditor(game){
 // DETAIL
 function sourceDisplayName(source){const names={steam:'Steam',nintendo:'Nintendo',backloggd:'Backloggd',gog:'GOG',epic:'Epic Games',ubisoft:'Ubisoft Connect',ea:'EA app','battle.net':'Battle.net',playstation:'PlayStation',xbox:'Xbox'};return names[String(source?.type||'').toLowerCase()]||source?.type||'Platform';}
 function renderGameSources(game){const box=document.getElementById('d-sources');if(!box)return;box.replaceChildren();const sources=typeof ensureGameSources==='function'?ensureGameSources(game):Array.isArray(game.sources)?game.sources:[];if(!sources.length){const empty=document.createElement('span');empty.className='source-chip';empty.textContent=t('Не підключено');box.appendChild(empty);return;}sources.forEach(source=>{const chip=document.createElement('span');chip.className='source-chip';const name=document.createElement('span');name.textContent=sourceDisplayName(source);chip.appendChild(name);if(source.id){const id=document.createElement('span');id.className='source-chip-id';id.textContent=String(source.id);chip.appendChild(id);}box.appendChild(chip);});}
-function openDetail(id){
+// Which kind of card the open window grew out of: it shrinks back into it.
+let detailCardClass='';
+function openDetail(id,card=null){
   const same=detailId===id&&isDetailOpen(),keepNotes=same&&notesDirty(),keepReview=same&&reviewDirty();
   detailId=id;const game=getGame(id);if(!game)return;
   if(!same){setDetailHistory(false);setReviewEditing(false);}
@@ -1832,7 +1838,14 @@ function openDetail(id){
   applyDetailAccent(game);
   if(!keepReview)renderReviewEditor(game);
   renderStatusHint(game);
-  detailFocus.open(document.getElementById('detail-modal'));
+  const overlay=document.getElementById('detail-modal');
+  if(!same){detailCardClass='';overlay.classList.remove('from-card');}
+  detailFocus.open(overlay);
+  if(!same&&card?.isConnected){
+    overlay.classList.add('from-card');
+    if(detailUi.flyCover(card,document.getElementById('d-cover-banner')))detailCardClass=card.classList.contains('playing-card')?'playing-card':'game-card';
+    else overlay.classList.remove('from-card');
+  }
   if(!same)document.querySelector('#detail-modal .detail-body').scrollTop=0;
   maybeLookupHltb(game);
 }
@@ -1862,7 +1875,13 @@ async function applyDetailAccent(game){
   const color=await gameAccent(game);
   if(color&&detailId===game.id)modal.style.setProperty('--game-accent',color);
 }
-function closeDetail(restoreFocus=true){detailFocus.close(document.getElementById('detail-modal'),restoreFocus);}
+function closeDetail(restoreFocus=true){
+  const banner=isDetailOpen()?document.getElementById('d-cover-banner').getBoundingClientRect():null;
+  detailFocus.close(document.getElementById('detail-modal'),restoreFocus);
+  if(!banner||!restoreFocus||!detailCardClass)return;
+  const card=[...document.querySelectorAll('.'+detailCardClass)].find(node=>node.dataset.id===String(detailId));
+  if(card)detailUi.flyCover(card,banner,{reverse:true});
+}
 
 // TIME EDITOR
 function openTimeEditor(id){
@@ -1970,7 +1989,7 @@ async function shareRecapPicture(button,year){
 function renderStatsOverview(){
   const root=document.getElementById('year-recap');if(!root)return;
   const currentYear=new Date().getFullYear();const years=[...new Set(games.flatMap(game=>(game.sessions||[]).map(session=>new Date(session.start).getFullYear())).filter(year=>Number.isFinite(year)&&year>1970))].sort((a,b)=>b-a);if(!years.includes(currentYear))years.unshift(currentYear);
-  const savedYear=Number(localStorage.getItem('gv-recap-year-v1'));const year=years.includes(savedYear)?savedYear:years[0];const stats=yearStats.buildYearStats(games,year);const {sessions,yearGames,yearMs,activeDays,months,monthSessions,longest,recurring}=stats;const top=yearGames[0];const maxMonth=Math.max(1,...months),monthNames=currentLanguage==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];const maxMonthIndex=months.indexOf(Math.max(...months));const esc=value=>escapeHltbHtml(value??'');const fmtDate=ts=>ts?new Date(ts).toLocaleDateString(currentLanguage==='en'?'en-US':'uk-UA',{day:'2-digit',month:'short'}):'—';
+  const savedYear=Number(localStorage.getItem('gv-recap-year-v1'));const year=years.includes(savedYear)?savedYear:years[0];const stats=yearStats.buildYearStats(games,year);const {sessions}=stats;const monthNames=currentLanguage==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
   if(!sessions.length){
     root.replaceChildren();
     const heading=document.createElement('div');heading.className='stats-empty-heading';
@@ -1982,29 +2001,26 @@ function renderStatsOverview(){
     renderActionState(body,{title:games.length?'За цей рік сесій ще немає':'Статистика з’явиться після першої гри',detail:games.length?'Обери інший рік або запусти гру з бібліотеки, щоб записати сесію.':'Додай гру та запусти таймер — тут з’являться час, сесії й підсумки року.',actions:[{label:games.length?'До бібліотеки':'Додати гру',onClick:games.length?()=>setMainPage('library'):openAddSourceModal,primary:true}]});
     return stats;
   }
-  const platformMs=new Map();yearGames.forEach(({game,ms})=>{const platform=game.platform||'Other';platformMs.set(platform,(platformMs.get(platform)||0)+ms);});const topRows=yearGames.slice(0,5).map(({game,ms},index)=>`<button type="button" class="stats-rank stats-clickable" data-stats-game="${esc(game.id)}" aria-label="${esc(game.title)} · ${fmtHours(ms)}"><b style="color:${index?'var(--accent2)':'var(--green)'}">${index+1}</b><div class="stats-thumb">${game.cover?`<img src="${esc(game.cover)}" alt="">`:''}</div><div><div class="stats-name">${esc(game.title)}</div><div class="stats-track"><div class="stats-fill" style="width:${Math.max(5,Math.round(ms/(top?.ms||1)*100))}%"></div></div></div><span class="stats-time">${fmtHours(ms)}</span></button>`).join('')||`<div class="stats-muted">${t('Ще немає сесій')}</div>`;
-  const monthRows=months.map((ms,index)=>`<button class="stats-month ${sessions.length&&index===maxMonthIndex?'active peak':''}" data-stats-month="${index}" type="button" title="${monthNames[index]}: ${fmtHours(ms)}" aria-label="${monthNames[index]}: ${fmtHours(ms)}" aria-pressed="${Boolean(sessions.length&&index===maxMonthIndex)}"><div class="stats-month-bar" style="height:${Math.max(3,Math.round(ms/maxMonth*134))}px"></div><div class="stats-month-label">${monthNames[index]}</div></button>`).join('');const platformRows=[...platformMs.entries()].sort((a,b)=>b[1]-a[1]).map(([platform,ms])=>`<div class="stats-platform"><button type="button" data-stats-platform="${esc(platform)}">${esc(platform)}</button><div class="stats-track"><div class="stats-fill" style="width:${Math.max(5,Math.round(ms/(yearMs||1)*100))}%"></div></div><span class="stats-time">${fmtHours(ms)}</span></div>`).join('')||`<div class="stats-muted">—</div>`;const recent=[...sessions].sort((a,b)=>(b.end||b.start)-(a.end||a.start)).slice(0,5);const gameCards=yearGames.map(({game,ms})=>`<button type="button" class="stats-game stats-clickable" data-stats-game="${esc(game.id)}" aria-label="${esc(game.title)} · ${fmtHours(ms)}">${game.cover?`<img src="${esc(game.cover)}" alt="" loading="lazy">`:'<div class="stats-game-cover"></div>'}<p>${esc(game.title)}<br><span class="stats-muted">${fmtHours(ms)} · ${(game.sessions||[]).filter(session=>new Date(session.start).getFullYear()===year).length} ${t('сесій')}</span></p></button>`).join('');
-  const formatMonthDetail=index=>{const totals=new Map();sessions.forEach(session=>{if(new Date(session.start).getMonth()!==index)return;const game=session.game;totals.set(game.id,{game,ms:(totals.get(game.id)?.ms||0)+Math.max(0,Number(session.dur)||0)});});const topMonth=[...totals.values()].sort((a,b)=>b.ms-a.ms)[0];return `${monthNames[index]}: ${fmtHours(months[index])} · ${monthSessions[index]} ${t('сесій').toLowerCase()}${topMonth?` · ${t('Найбільше часу пішло на')} ${topMonth.game.title}`:''}`;};
-  root.innerHTML=`<div class="stats-new"><section class="stats-hero"><div class="stats-head"><div><div class="year-recap-sub">PRG RECAP · ${year}</div><div class="stats-title">${t('Твій рік у іграх')}</div><div class="stats-copy">${top?`${t('Найбільше часу пішло на')} ${esc(top.game.title)}.`:t('Додай першу сесію, щоб побачити історію.')}</div></div><select class="filter-select" id="stats-year-select" aria-label="${t('Рік recap')}">${years.map(item=>`<option value="${item}" ${item===year?'selected':''}>${item}</option>`).join('')}</select></div><div class="stats-metrics"><div class="stats-metric"><small>${t('Награно')}</small><strong>${fmtHours(yearMs)}</strong></div><div class="stats-metric"><small>${t('Сесій')}</small><strong>${sessions.length}</strong></div><div class="stats-metric"><small>${t('Активних днів')}</small><strong>${activeDays.size}</strong></div><div class="stats-metric"><small>${t('Середня сесія')}</small><strong>${fmtHours(yearMs/sessions.length)}</strong></div><div class="stats-metric"><small>${t('Ігор зіграно')}</small><strong>${yearGames.length}</strong></div></div></section><div class="stats-grid"><section class="stats-panel"><h3>${t('Гра року')}</h3>${top?`<div class="stats-feature stats-clickable" role="button" tabindex="0" data-stats-game="${esc(top.game.id)}" aria-label="${t('Гра року')}: ${esc(top.game.title)}">${top.game.cover?`<img src="${esc(top.game.cover)}" alt="">`:'<div class="stats-feature img"></div>'}<div><div class="stats-feature-name">${esc(top.game.title)}</div><div class="stats-feature-time">${fmtHours(top.ms)} · ${(top.game.sessions||[]).filter(session=>new Date(session.start).getFullYear()===year).length} ${t('сесій')}</div><div class="stats-muted">${esc(top.game.platform||'—')}</div></div></div>`:`<div class="stats-muted">${t('Ще немає сесій')}</div>`}</section><section class="stats-panel"><h3>${t('Топ ігор за часом')}</h3>${topRows}</section></div><section class="stats-panel stats-month-panel"><div class="stats-section-heading"><h3>${t('Активність по місяцях')}</h3><span class="stats-peak">${t('Найактивніший місяць')}: ${monthNames[maxMonthIndex]}</span></div><div class="stats-months">${monthRows}</div><div class="stats-month-detail" id="stats-month-detail">${esc(formatMonthDetail(maxMonthIndex))}</div></section><div class="stats-grid stats-details-grid"><section class="stats-panel"><h3>${t('Час за платформами')}</h3>${platformRows}</section><section class="stats-panel"><h3>${t('Останні сесії')}</h3>${recent.length?recent.map(session=>`<div class="stats-session"><b>${esc(session.game.title)}</b><span>${fmtDate(session.start)}</span><span>${fmtHours(session.dur)}</span></div>`).join(''):`<div class="stats-muted">${t('Ще немає сесій')}</div>`}</section></div><section class="stats-panel"><h3>${t('Ігри цього року')}</h3><div class="stats-games">${gameCards||`<div class="stats-muted">${t('Ще немає сесій')}</div>`}</div></section></div>`;
-  document.getElementById('stats-year-select')?.addEventListener('change',event=>{localStorage.setItem('gv-recap-year-v1',event.target.value);renderStatsPage();document.getElementById('stats-year-select')?.focus({preventScroll:true});});
-  root.querySelectorAll('[data-stats-game]').forEach(node=>{const open=()=>{if(node.dataset.statsGame)openDetail(node.dataset.statsGame);};node.addEventListener('click',open);if(node.matches('[role="button"]'))node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});});
-  root.querySelectorAll('[data-stats-month]').forEach(node=>node.addEventListener('click',()=>{const index=Number(node.dataset.statsMonth);root.querySelectorAll('[data-stats-month]').forEach(item=>{const active=Number(item.dataset.statsMonth)===index;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});const detail=document.getElementById('stats-month-detail');if(detail)detail.textContent=formatMonthDetail(index);}));
-  root.querySelectorAll('[data-stats-platform]').forEach(node=>node.addEventListener('click',()=>{const platform=node.dataset.statsPlatform;feedbackUi.announce(`${platform}: ${fmtHours(platformMs.get(platform)||0)}`);}));
-  return stats;
-}
-function addMostReturnedStatsCard(stats){
-  const panel=document.querySelector('.stats-new>.stats-grid:first-of-type .stats-panel:first-child');
-  if(!panel||panel.querySelector('.stats-returned-card'))return;
-  const recurring=stats.recurring;
-  const longest=stats.longest;
-  if(!recurring&&!longest)return;
-  const card=(title,game,detail)=>{
-    if(!game)return '';
-    const cover=game.cover?`<img src="${escapeHltbHtml(game.cover)}" alt="">`:'<div class="stats-returned-cover"></div>';
-    return `<div class="stats-returned-card"><h3>${title}</h3><div class="stats-returned-inner stats-clickable" role="button" tabindex="0" data-stats-game="${escapeHltbHtml(game.id)}" aria-label="${title}: ${escapeHltbHtml(game.title)}">${cover}<div><b>${escapeHltbHtml(game.title)}</b><div class="stats-feature-time">${detail}</div></div></div></div>`;
+  const top=stats.yearGames[0],lang=currentLanguage==='en'?'en-US':'uk-UA';
+  const weekday=(index,style)=>new Date(2024,0,1+index).toLocaleDateString(lang,{weekday:style});
+  const fmtDate=ts=>new Date(ts).toLocaleDateString(lang,{day:'numeric',month:'short'});
+  const monthText=index=>{
+    const totals=new Map();sessions.forEach(session=>{if(new Date(session.start).getMonth()===index)totals.set(session.game,(totals.get(session.game)||0)+Math.max(0,Number(session.dur)||0));});
+    const best=[...totals].sort((a,b)=>b[1]-a[1])[0];
+    return `${monthNames[index]}: ${fmtHours(stats.months[index])} · ${sessionCountText(stats.monthSessions[index])}${best?` · ${t('Найбільше часу пішло на')} ${best[0].title}`:''}`;
   };
-  panel.insertAdjacentHTML('beforeend',card(t('Найчастіше повертався'),recurring?.game,`${recurring?.count||0} ${t('сесій')} · ${fmtHours(recurring?.ms||0)}`)+card(t('Найдовша сесія'),longest?.game,`${longest?fmtHours(longest.dur):'—'} ${t('без перерви')}`));
-  panel.querySelectorAll('.stats-returned-inner').forEach(node=>{const open=()=>openDetail(node.dataset.statsGame);node.addEventListener('click',event=>{event.stopPropagation();open();});node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();open();}});});
+  statsUi.render(root,{
+    ...stats,year,years,count:sessions.length,activeDays:stats.activeDays.size,calendar:statsUi.buildYearCalendar(sessions,year),
+    recent:[...sessions].sort((a,b)=>new Date(b.start)-new Date(a.start))
+  },{
+    t,hours:fmtHours,hoursShort:fmtHoursShort,date:fmtDate,sessionText:sessionCountText,gameText:gameCountText,daysText:dayCountText,monthText,coverEl,
+    dayText:day=>[new Date(day.at).toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'long'}),day.count?fmtHours(day.ms):t('Без ігор'),day.games.slice(0,3).map(game=>game.title).join(', ')].filter(Boolean).join(' · '),
+    monthNames,weekdayNames:Array.from({length:7},(_,index)=>weekday(index,'long')),weekdayShort:Array.from({length:7},(_,index)=>weekday(index,'short')),
+    heroImage:artFor(top.game)?.hero||top.game.cover||'',openGame:game=>openDetail(game.id),
+    onYear:value=>{localStorage.setItem('gv-recap-year-v1',value);renderStatsPage();document.getElementById('stats-year-select')?.focus({preventScroll:true});},
+    onPicture:picture=>shareRecapPicture(picture,year)
+  });
+  return stats;
 }
 // Pace against HLTB and when the backlog would be done at the recent rate.
 // It describes the library now, so it does not follow the year picker.
@@ -2016,14 +2032,12 @@ function backlogForecastText(weeks){
   const years=Math.round(months/12*10)/10;return en?`~${years} yr`:`~${years} р.`;
 }
 function addPaceStatsPanel(){
-  const root=document.querySelector('.stats-new');if(!root||root.querySelector('.stats-pace-panel'))return;
+  const root=document.querySelector('.ys-side');if(!root||root.querySelector('.ys-pace'))return;
   const pace=progressUtils.buildPace(games,{now:Date.now()});
   if(!pace.withHltb&&!pace.samples)return;
   const en=currentLanguage==='en';
-  const panel=document.createElement('section');panel.className='stats-panel stats-pace-panel';
-  const heading=document.createElement('h3');heading.textContent=t('Темп і беклог');panel.appendChild(heading);
-  const metrics=document.createElement('div');metrics.className='stats-pace-metrics';
-  const metric=(label,value,detail)=>{const box=document.createElement('div');box.className='stats-metric';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('strong');strong.textContent=value;const note=document.createElement('span');note.className='stats-muted';note.textContent=detail;box.append(small,strong,note);metrics.appendChild(box);};
+  const metrics=statsUi.el('div','ys-pace-numbers');
+  const metric=(label,value,detail)=>metrics.append(statsUi.el('div','',statsUi.el('b','',value),statsUi.el('span','',label),statsUi.el('small','',detail)));
   const percent=Math.round(Math.abs(1-pace.pace)*100);
   const paceDetail=!pace.measured
     ?(en?`Needs 3 completed games with HLTB data (now ${pace.samples}), HLTB is used as is`:`Потрібно 3 пройдені гри з даними HLTB (зараз ${pace.samples}), поки рахую за HLTB`)
@@ -2033,18 +2047,15 @@ function addPaceStatsPanel(){
   metric(t('Твій темп'),pace.measured?`${pace.pace.toFixed(2)}× HLTB`:'1.00× HLTB',paceDetail);
   metric(t('Залишилось у беклозі'),`~${fmtHours(pace.remainingMs)}`,en?`${gameCountText(pace.withHltb)} with HLTB data${pace.missing?` · ${pace.missing} without`:''}`:`${gameCountText(pace.withHltb)} з даними HLTB${pace.missing?` · ${pace.missing} без даних`:''}`);
   metric(t('Прогноз беклогу'),pace.weeks==null?'—':backlogForecastText(pace.weeks),pace.weeks==null?(pace.remainingMs?(en?'No play in the last 90 days yet':'За останні 90 днів ще не грав'):(en?'Nothing left to play':'Беклог розібрано')):(en?`at your ${fmtHours(pace.weeklyMs)} a week over the last 90 days`:`при твоїх ${fmtHours(pace.weeklyMs)} на тиждень за останні 90 днів`));
-  panel.appendChild(metrics);
-  const listTitle=document.createElement('h3');listTitle.textContent=t('Найближче до фінішу');panel.appendChild(listTitle);
-  if(!pace.closest.length){const empty=document.createElement('div');empty.className='stats-muted';empty.textContent=t('Немає ігор «Граю» з даними HLTB');panel.appendChild(empty);}
-  pace.closest.forEach(({game,leftMs})=>{const row=document.createElement('button');row.type='button';row.className='stats-session stats-clickable';const name=document.createElement('b');name.textContent=game.title;const left=document.createElement('span');left.textContent=en?`~${fmtHours(leftMs)} left`:`~${fmtHours(leftMs)} до кінця`;row.append(name,left);row.addEventListener('click',()=>openDetail(game.id));panel.appendChild(row);});
-  const anchor=root.querySelector('.stats-month-panel');root.insertBefore(panel,anchor||null);
+  const rows=pace.closest.length
+    ?pace.closest.map(({game,leftMs})=>statsUi.line(game.title,en?`~${fmtHours(leftMs)} left`:`~${fmtHours(leftMs)} до кінця`,()=>openDetail(game.id)))
+    :[statsUi.el('div','ys-note',t('Немає ігор «Граю» з даними HLTB'))];
+  const panel=statsUi.panel(t('Темп і беклог'),null,metrics,statsUi.el('h4','',t('Найближче до фінішу')),...rows);panel.classList.add('ys-pace');
+  root.append(panel);
 }
 function renderStatsPage(){
   const finishPerf=perfMetrics.start('statsRender');
   const stats=renderStatsOverview();
-  const yearSelect=document.getElementById('stats-year-select');
-  if(stats?.sessions?.length&&yearSelect){const picture=document.createElement('button');picture.type='button';picture.className='btn btn-ghost btn-sm';picture.id='stats-picture-btn';picture.textContent=t('Картинка рекапу');picture.onclick=()=>shareRecapPicture(picture,yearSelect.value);yearSelect.after(picture);}
-  if(stats)addMostReturnedStatsCard(stats);
   if(stats)addPaceStatsPanel();
   finishPerf(stats?1:0);
 }
@@ -2217,8 +2228,15 @@ document.getElementById('d-edit-time').onclick=()=>{editDetailTime();if(!documen
 function deleteDetailGame(){
   if(guestBlock()||!detailId)return;
   if(activeGameId===detailId)stopTimer(true);
+  const index=games.findIndex(g=>g.id===detailId),removed=games[index],user=currentUser?.uid;if(!removed)return;
   games=games.filter(g=>g.id!==detailId);
-  save();pushToFb();buildFilterBar();renderGrid();updateStats();updateSessionBar();closeDetail();
+  const redraw=()=>{save();pushToFb().catch(error=>console.warn('[Sync] Library update failed',error));buildFilterBar();renderGrid();updateStats();};
+  redraw();updateSessionBar();closeDetail();
+  feedbackUi.offerUndo(`${t('Гру видалено')}: ${removed.title}`,t('Повернути'),()=>{
+    // Another account may have been opened meanwhile: its library stays as it is.
+    if(currentUser?.uid!==user||getGame(removed.id))return;
+    games.splice(Math.min(index,games.length),0,removed);redraw();
+  });
 }
 document.getElementById('time-cancel').onclick=()=>{document.getElementById('time-modal').classList.add('hidden');closeDetail();};
 document.getElementById('time-save').onclick=saveTimeEditor;

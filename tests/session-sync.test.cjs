@@ -141,3 +141,20 @@ test('interrupted migration leaves the previous mode authoritative', async () =>
   assert.equal(db.values.get(rootRef).storageMode, 'games-v1');
   assert.deepEqual(db.values.get(rootRef).games, root.games);
 });
+
+test('a deleted game can be restored with its sessions', async () => {
+  const rootRef = 'users/demo/profile/library';
+  const original = { ...game('a', [session(1, 10), session(20, 30)], 100), notes: 'kept' };
+  const db = fakeFirestore({ [rootRef]: { ts: 1, games: [original] } });
+  const generation = await tools.migrateSnapshot({ runTransaction: db.runTransaction, db, rootRef,
+    doc: db.doc, writeBatch: db.writeBatch, uid: 'demo', root: db.values.get(rootRef), games: [original] });
+  const commit = (baseGames, localGames) => tools.commitChanges({ runTransaction: db.runTransaction, db, doc: db.doc, uid: 'demo', generation, baseGames, localGames });
+  const stored = assembled(db, generation);
+  await commit(stored, []);
+  assert.deepEqual(assembled(db, generation), []);
+  await commit([], stored);
+  const [restored] = assembled(db, generation);
+  assert.equal(restored.playtime, 140);
+  assert.equal(restored.sessions.length, 2);
+  assert.equal(restored.notes, 'kept');
+});

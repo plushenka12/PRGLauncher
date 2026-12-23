@@ -52,7 +52,11 @@
       (Array.isArray(game.genres) ? game.genres : []).forEach(genre => { genres[genre] = (genres[genre] || 0) + 1; });
     });
     allSessions.forEach(session => {
-      const key = new Date(session.start).toISOString().slice(0, 10);
+      const date = new Date(session.start);
+      if (Number.isNaN(date.getTime())) return;
+      // The day on the owner's clock: in UTC a night session would move to
+      // the day before.
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
       activity[key] = (activity[key] || 0) + Number(session.dur || 0);
     });
     const recentSessions = [...allSessions].sort((a, b) => (b.end || b.start || 0) - (a.end || a.start || 0)).slice(0, 8).map(session => ({ title: session.title, cover: session.cover, start: session.start, duration: session.dur || 0 }));

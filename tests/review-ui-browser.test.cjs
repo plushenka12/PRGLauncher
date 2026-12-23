@@ -83,25 +83,24 @@ test('guest site shows only the published review as formatted, read-only text', 
       assert.equal(await page.locator('#library-games .library-card').count(), 1);
       await page.locator('#library-search').fill('');
       if (width === 390) {
-        await page.locator('#library-mobile-statuses [data-status="Completed"]').click();
+        await page.locator('#library-statuses [data-status="Completed"]').click();
         assert.equal(await page.locator('#library-games .library-card').count(), 1);
         assert.equal(await page.locator('#library-now').isVisible(), false, 'the strip belongs to the unfiltered library');
-        await page.locator('#library-mobile-statuses [data-status="all"]').click();
+        await page.locator('#library-statuses [data-status="all"]').click();
         assert.equal(await page.locator('#library-now-row button').count(), 1);
       } else {
-        await page.locator('#library-status-nav [data-status="Backlog"]').click();
+        await page.locator('#library-statuses [data-status="Backlog"]').click();
         assert.equal(await page.locator('#library-games .library-card').count(), 1);
-        await page.locator('#library-status-nav [data-status="all"]').click();
+        await page.locator('#library-statuses [data-status="all"]').click();
       }
       await page.locator('#library-games [data-game="0"]').click();
-      await page.locator('#library-tab-review').click();
-      assert.equal(await page.locator('#library-detail-review strong').textContent(), 'Сильна');
+      assert.equal(await page.locator('#library-review-text strong').textContent(), 'Сильна');
       assert.equal(await page.evaluate(() => Boolean(window.reviewXss)), false);
       assert.equal(await page.locator('#library-detail-review script').count(), 0);
       if (process.env.PRG_REVIEW_SCREENSHOT_DIR) {
         await page.evaluate(() => {
           window.__PRG_TEST_DASHBOARD.publicReviews[0].markdown = '### Що зачепило\n\n**Сильна історія** і світ, до якого хотілося повертатися.\n\n- Виразні персонажі\n- Чудова музика\n\n> Один із моїх фаворитів року.';
-          PRGLibrary.render(window.__PRG_TEST_DASHBOARD); document.querySelector('#library-games [data-game="0"]').click(); document.querySelector('#library-tab-review').click();
+          PRGLibrary.render(window.__PRG_TEST_DASHBOARD); document.querySelector('#library-games [data-game="0"]').click();
         });
         await page.screenshot({ path: path.join(process.env.PRG_REVIEW_SCREENSHOT_DIR, `site-review-${width}.png`) });
       }
@@ -109,7 +108,7 @@ test('guest site shows only the published review as formatted, read-only text', 
       assert.equal(overflow.exceeds, false, `site overflow at ${width}px: ${overflow.offenders.join(', ')}`);
       assert.deepEqual(errors, []);
       await page.evaluate(() => { window.__PRG_TEST_DASHBOARD.yearly = {}; PRGLibrary.render(window.__PRG_TEST_DASHBOARD); });
-      assert.equal(await page.locator('#library-tab-review').isVisible(), true, 'published reviews remain visible without any play sessions');
+      assert.equal(await page.locator('#library-detail-review').isVisible(), true, 'published reviews remain visible without any play sessions');
       await page.locator('#library-close').click();
       await page.evaluate(() => { window.__PRG_TEST_DASHBOARD.publicLibraryEnabled = false; PRGLibrary.render(window.__PRG_TEST_DASHBOARD); });
       assert.equal(await page.locator('#library-games .library-card').count(), 0, 'guest cards disappear when library publishing is disabled');
@@ -128,7 +127,7 @@ test('the original annual recap remains reachable from the guest library', { ski
     await page.route('https://prg.example/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: shell }));
     await page.goto('https://prg.example/?u=demo&view=recap');
     await page.addScriptTag({ path: path.join(__dirname, '..', 'web-dashboard', 'review-markdown.js') });
-    await page.addScriptTag({ path: path.join(__dirname, '..', 'web-dashboard', 'library.js') });
+    for (const file of ['stats-view.js', 'library.js', 'recap.js']) await page.addScriptTag({ path: path.join(__dirname, '..', 'web-dashboard', file) });
     await page.evaluate(() => {
       window.initializeApp = () => ({}); window.getFirestore = () => ({}); window.doc = () => ({});
       window.onSnapshot = (_ref, apply) => apply({ exists: () => true, data: () => ({
@@ -140,7 +139,7 @@ test('the original annual recap remains reachable from the guest library', { ski
     await page.addScriptTag({ content: siteScript });
     assert.equal(await page.locator('#app').isVisible(), true);
     assert.equal(await page.locator('#library').isVisible(), false);
-    assert.equal(await page.locator('#year-label').textContent(), '2026');
-    assert.match(await page.locator('#recap-back-link').getAttribute('href'), /u=demo&view=library/);
+    assert.equal(await page.locator('#stats-year-select').inputValue(), '2026');
+    assert.match(await page.locator('#tab-library').getAttribute('href'), /u=demo&view=library/);
   } finally { await browser.close(); }
 });

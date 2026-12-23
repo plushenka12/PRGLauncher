@@ -14,11 +14,11 @@
     card.tabIndex = 0;
     card.setAttribute('role', 'article');
     card.setAttribute('aria-label', game.title || 'Game');
-    card.addEventListener('click', () => openDetail(game.id));
+    card.addEventListener('click', () => openDetail(game.id, card));
     card.addEventListener('keydown', event => {
       if ((event.key === 'Enter' || event.key === ' ') && event.target === card) {
         event.preventDefault();
-        openDetail(game.id);
+        openDetail(game.id, card);
       }
     });
 

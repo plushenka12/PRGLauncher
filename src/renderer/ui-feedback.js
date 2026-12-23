@@ -34,7 +34,36 @@
       container.dataset.state = state;
     }
 
-    return { announce, setBusy, renderState };
+    // A short offer to take back what was just done. One at a time; it waits
+    // while the pointer or the keyboard focus is on it.
+    let closeUndo = null;
+    function offerUndo(message, label, onUndo, { ms = 8000 } = {}) {
+      closeUndo?.();
+      const toast = documentRef.createElement('div');
+      toast.className = 'undo-toast';
+      toast.setAttribute('role', 'status');
+      const text = documentRef.createElement('span');
+      text.textContent = message;
+      const button = documentRef.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      toast.append(text, button);
+      let timer = null;
+      const close = () => { clearTimeout(timer); toast.remove(); if (closeUndo === close) closeUndo = null; };
+      const wait = () => { clearTimeout(timer); timer = setTimeout(close, ms); };
+      const hold = () => clearTimeout(timer);
+      toast.addEventListener('mouseenter', hold);
+      toast.addEventListener('mouseleave', wait);
+      toast.addEventListener('focusin', hold);
+      toast.addEventListener('focusout', wait);
+      button.onclick = () => { close(); onUndo(); };
+      documentRef.body.append(toast);
+      closeUndo = close;
+      wait();
+      return close;
+    }
+
+    return { announce, setBusy, renderState, offerUndo };
   }
 
   global.createFeedbackUi = createFeedbackUi;
