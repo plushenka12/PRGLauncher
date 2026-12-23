@@ -1,19 +1,85 @@
 // Game-detail view adapter. It updates the existing modal through callbacks
 // supplied by the renderer and keeps detail DOM composition out of app state.
 (function exposeGameDetailUi(global) {
+  const LOG_ROWS = 5;
+
+  // Play time per calendar day for the days up to the latest session.
+  function dailyPlay(sessions, days = 30) {
+    const valid = (sessions || []).filter(session => Number(session.start || session.end) > 0 && Number(session.dur) > 0);
+    if (!valid.length) return [];
+    const dayOf = value => { const date = new Date(value); date.setHours(0, 0, 0, 0); return date; };
+    const totals = new Map();
+    let latest = 0;
+    for (const session of valid) {
+      const day = dayOf(session.start || session.end).getTime();
+      totals.set(day, (totals.get(day) || 0) + session.dur);
+      latest = Math.max(latest, day);
+    }
+    return Array.from({ length: days }, (_, index) => {
+      const date = new Date(latest);
+      date.setDate(date.getDate() - (days - 1 - index));
+      return { at: date.getTime(), dur: totals.get(date.getTime()) || 0 };
+    });
+  }
+
+  // The numbers, the day chart and the latest sessions: also refreshed when a
+  // session starts or ends while the window is open.
+  function renderGameStats(game, options) {
+    const { activeGameId, activeStart, fmtDuration, fmtTime, fmtDate, fmtDateTime, translate } = options;
+    const elapsed = activeGameId === game.id ? Date.now() - activeStart : 0;
+    const total = (game.playtime || 0) + elapsed;
+    const sessions = [...(game.sessions || [])].sort((a, b) => (b.start || b.end || 0) - (a.start || a.end || 0));
+    const average = sessions.length ? sessions.reduce((sum, session) => sum + (session.dur || 0), 0) / sessions.length : 0;
+    const playtime = document.getElementById('d-playtime');
+    playtime.textContent = total ? fmtDuration(total) : '—';
+    playtime.title = fmtTime(total);
+    document.getElementById('d-sessions').textContent = sessions.length;
+    document.getElementById('d-avg').textContent = average ? fmtDuration(average) : '—';
+    document.getElementById('d-last').textContent = fmtDate(game.lastPlayed);
+
+    const days = dailyPlay(sessions), top = Math.max(1, ...days.map(day => day.dur));
+    const chart = document.getElementById('d-days');
+    chart.hidden = days.filter(day => day.dur).length < 2;
+    const bars = document.createElement('div');
+    bars.className = 'session-bars';
+    bars.setAttribute('aria-hidden', 'true');
+    bars.append(...days.map(day => {
+      const bar = document.createElement('i');
+      const fill = document.createElement('b');
+      fill.style.height = day.dur ? `${Math.max(6, day.dur / top * 100)}%` : '2px';
+      bar.classList.toggle('empty', !day.dur);
+      bar.title = `${fmtDate(day.at)} · ${day.dur ? fmtDuration(day.dur) : '—'}`;
+      bar.append(fill);
+      return bar;
+    }));
+    const axis = document.createElement('div');
+    axis.className = 'session-axis';
+    if (days.length) axis.append(...[days[0], days[days.length - 1]].map(day => { const label = document.createElement('span'); label.textContent = fmtDate(day.at); return label; }));
+    chart.replaceChildren(bars, axis);
+
+    const row = (className, date, duration) => {
+      const node = document.createElement('div');
+      node.className = className;
+      const when = document.createElement('span'), time = document.createElement('span');
+      when.className = 'session-date'; when.textContent = date;
+      time.className = 'session-dur'; time.textContent = duration;
+      node.append(when, time);
+      return node;
+    };
+    document.getElementById('d-log').replaceChildren(...sessions.length
+      ? sessions.slice(0, LOG_ROWS).map(session => row('session-row', fmtDateTime(session.start || session.end), fmtTime(session.dur || 0)))
+      : [row('session-row', translate('No sessions yet'), '')]);
+  }
+
   function renderGameDetail(game, options) {
     const {
-      activeGameId, activeStart, createStatusButton, platformIcons,
+      createStatusButton,
       renderGameSources, setRatingUI, renderHltbPanel, renderGameHistory,
-      fmtTime, fmtDate, translate, bannerImage = game.cover
+      bannerImage = game.cover, keepNotes = false
     } = options;
-    const isActive = activeGameId === game.id;
-    const elapsed = isActive ? Date.now() - activeStart : 0;
-    const total = (game.playtime || 0) + elapsed;
-    const sessions = game.sessions || [];
     const banner = document.getElementById('d-cover-banner');
     [...banner.children].forEach(element => {
-      if (!element.classList.contains('detail-cover-overlay') && !element.classList.contains('detail-cover-info')) element.remove();
+      if (!['detail-cover-overlay', 'detail-cover-info', 'detail-cover-actions'].some(name => element.classList.contains(name))) element.remove();
     });
     const addFallback = () => {
       const fallback = document.createElement('div');
@@ -34,20 +100,13 @@
     } else addFallback();
 
     document.getElementById('d-title').textContent = game.title;
+    document.getElementById('d-title').title = game.title;
     document.getElementById('d-badge').replaceChildren(createStatusButton(game, true));
-    document.getElementById('d-platform').textContent = game.platform ? (platformIcons[game.platform] || '') + ' ' + game.platform : '';
+    document.getElementById('d-platform').textContent = [game.platform, (game.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' · ');
     renderGameSources(game);
     setRatingUI(game.rating || 0);
-    document.getElementById('d-notes-input').value = game.notes || '';
-    document.getElementById('d-playtime').textContent = fmtTime(total);
-    document.getElementById('d-sessions').textContent = sessions.length;
-    const average = sessions.length ? sessions.reduce((sum, session) => sum + session.dur, 0) / sessions.length : 0;
-    document.getElementById('d-avg').textContent = average ? fmtTime(average) : '—';
-    document.getElementById('d-last').textContent = fmtDate(game.lastPlayed);
-    const log = document.getElementById('d-log');
-    log.innerHTML = !sessions.length
-      ? `<div style="color:var(--text3);font-size:13px;padding:8px 0">${translate('No sessions yet')}</div>`
-      : [...sessions].reverse().map(session => `<div class="session-row"><span class="session-date">${fmtDate(session.start)}</span><span class="session-dur">${fmtTime(session.dur)}</span></div>`).join('');
+    if (!keepNotes) document.getElementById('d-notes-input').value = game.notes || '';
+    renderGameStats(game, options);
     renderHltbPanel(game);
     renderGameHistory(game);
   }
@@ -96,5 +155,5 @@
     return { open, close, onKeydown };
   }
 
-  global.createGameDetailUi = () => ({ renderGameDetail, scrollWheel, createFocusController });
+  global.createGameDetailUi = () => ({ renderGameDetail, renderGameStats, dailyPlay, scrollWheel, createFocusController });
 })(window);

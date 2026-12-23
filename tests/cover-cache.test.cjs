@@ -36,7 +36,7 @@ test('a requested cover is shrunk once, kept on disk and listed after a restart'
   await cache.whenIdle();
   assert.deepEqual(fetched, [COVER]);
   const file = path.join(dir, fileNameFor(COVER));
-  assert.equal(fs.readFileSync(file, 'utf8'), 'thumb-480');
+  assert.equal(fs.readFileSync(file, 'utf8'), 'thumb-640');
   assert.deepEqual(cache.index(), { [COVER]: pathToFileURL(file).href });
   assert.deepEqual(cache.request([COVER]), { queued: 0, removed: 0 }, 'already cached');
   const restarted = makeCache();
@@ -148,4 +148,15 @@ test('a card shows the local thumbnail and falls back to the cover when it is br
   } finally {
     await browser.close();
   }
+});
+
+test('copies made at an older width are removed, other files stay', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prg-covers-'));
+  const old = `${'a'.repeat(40)}.jpg`;
+  for (const name of [old, 'notes.jpg', fileNameFor(COVER)]) fs.writeFileSync(path.join(dir, name), 'x');
+  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ [COVER]: fileNameFor(COVER), [OTHER]: old }));
+  const cache = createCoverCache({ dir, fs, path, fetchImage: async () => ({}), shrink: async () => null, toFileUrl: file => file });
+  assert.deepEqual(Object.keys(cache.index()), [COVER]);
+  assert.deepEqual(fs.readdirSync(dir).sort(), [fileNameFor(COVER), 'index.json', 'notes.jpg'].sort());
+  fs.rmSync(dir, { recursive: true, force: true });
 });

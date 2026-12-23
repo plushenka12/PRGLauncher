@@ -6,7 +6,7 @@ const { chromium } = require('playwright-core');
 const { rendererSource } = require('./helpers/renderer-source.cjs');
 
 const executablePath = process.env.PRG_TEST_BROWSER;
-test('review tab fits the game dialog at 90–120% scale and previews safe Markdown', { skip: !executablePath }, async () => {
+test('review editor fits the game dialog at 90–120% scale and previews safe Markdown', { skip: !executablePath }, async () => {
   const html = rendererSource();
   const styles = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'styles.css'), 'utf8');
   const dialog = html.split('<div class="modal-overlay hidden" id="detail-modal">')[1]?.split('<!-- TIME EDITOR MODAL -->')[0];
@@ -19,11 +19,7 @@ test('review tab fits the game dialog at 90–120% scale and previews safe Markd
       await page.addScriptTag({ path: path.join(__dirname, '..', 'web-dashboard', 'review-markdown.js') });
       await page.evaluate(zoom => {
         document.documentElement.style.zoom = String(zoom);
-        document.getElementById('d-overview-pane').classList.add('hidden');
-        document.getElementById('d-history-pane').classList.add('hidden');
         document.getElementById('d-review-pane').classList.remove('hidden');
-        document.getElementById('detail-tab-overview').classList.remove('active');
-        document.getElementById('detail-tab-review').classList.add('active');
         document.getElementById('d-title').textContent = 'The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition';
         document.getElementById('d-review-preview').innerHTML = PRGReviewMarkdown.render('### Враження\n\n**Чудова** гра з довгою назвою.');
       }, scale);

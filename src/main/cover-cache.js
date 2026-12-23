@@ -10,7 +10,8 @@ const ALLOWED_HOSTS = [/^media\.rawg\.io$/, /^(shared|cdn)\.akamai\.steamstatic\
 const MAX_URL_LENGTH = 2000
 const MAX_URLS = 5000
 const MAX_BYTES = 12 * 1024 * 1024
-const THUMB_WIDTH = 480
+// Wide enough for a large card on a 125–150% Windows scale.
+const THUMB_WIDTH = 640
 const INDEX_FILE = 'index.json'
 
 function isAllowedCoverUrl(value) {
@@ -20,7 +21,7 @@ function isAllowedCoverUrl(value) {
   return url.protocol === 'https:' && !url.username && !url.password && !url.port && ALLOWED_HOSTS.some(host => host.test(url.hostname))
 }
 
-const fileNameFor = url => `${crypto.createHash('sha1').update(url).digest('hex')}.jpg`
+const fileNameFor = url => `${crypto.createHash('sha1').update(url).digest('hex')}-${THUMB_WIDTH}.jpg`
 
 // fetchImage(url) resolves { buffer, contentType, finalUrl }; shrink(buffer, width)
 // resolves a JPEG buffer or null when the image cannot be read.
@@ -42,6 +43,8 @@ function createCoverCache({ dir, fs, path, fetchImage, shrink, toFileUrl, concur
       for (const [url, name] of Object.entries(saved && typeof saved === 'object' ? saved : {})) {
         if (isAllowedCoverUrl(url) && name === fileNameFor(url) && files.has(name)) entries.set(url, name)
       }
+      // Copies made by older versions at another width are never used again.
+      for (const name of files) if (/^[0-9a-f]{40}\.jpg$/.test(name)) { try { fs.unlinkSync(path.join(dir, name)) } catch {} }
     } catch {}
     return entries
   }
