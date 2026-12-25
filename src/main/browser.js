@@ -10,6 +10,7 @@ const {
   allowBrowserPermission, cleanTitle, cleanSavedTabs, cleanAdSettings, viewBounds,
 } = require('./browser-rules')
 const { createAdblock, loadGhosteryEngine, ghosteryPreloadPath } = require('./browser-adblock')
+const { createVpn } = require('./browser-vpn')
 
 const PARTITION = 'persist:prg-browser'
 const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
@@ -71,6 +72,7 @@ function createBrowser({
   electron, getMainWindow, userDataDir, fs, path, chromeHtml, chromePreload, icon,
   spawn = require('child_process').spawn, env = process.env,
   attachNavigationGuard, writeJsonAtomic, loadEngine = loadGhosteryEngine, log = console,
+  registerVpnKey = async () => 'login', vpnOptions = {},
 }) {
   const { BrowserWindow, WebContentsView, Menu, session, shell, dialog, clipboard, screen, ipcMain, net } = electron
   const tabsFile = path.join(userDataDir, 'browser-tabs.json')
@@ -99,11 +101,49 @@ function createBrowser({
   let electronAgent = ''
   const identities = new WeakMap()
   let popupUrl = ''
+  const pages = new Set()
+  const waiting = new Map() // page -> address to load once the tunnel is up
+  const vpn = createVpn({
+    spawn, fs, path, dir: path.join(userDataDir, 'browser-vpn'), env, writeJsonAtomic, log, registerKey: registerVpnKey,
+    setProxy: setVpnProxy, onChange: vpnChanged, ...vpnOptions,
+  })
 
   const copy = key => (COPY[language] || COPY.uk)[key] || COPY.uk[key] || key
 
   function readJson(file) {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null }
+  }
+
+  // ── VPN ─────────────────────────────────────────────────────────────────
+  // port 0: the usual connection. The proxy has no direct fallback, and WebRTC
+  // may not go around it. Open connections are closed so none stays outside.
+  async function setVpnProxy(port) {
+    const target = ensureSession()
+    for (const contents of pages) limitWebRtc(contents)
+    await target.setProxy(port ? { mode: 'fixed_servers', proxyRules: `socks5://127.0.0.1:${port}` } : { mode: 'system' })
+    await target.closeAllConnections()
+  }
+
+  function limitWebRtc(contents) {
+    if (contents.isDestroyed()) return
+    try { contents.setWebRTCIPHandlingPolicy?.(vpn.state().enabled ? 'disable_non_proxied_udp' : 'default') } catch (error) { log.warn('[Browser] WebRTC policy not set', error?.message) }
+  }
+
+  // Pages opened while there was no tunnel load once it is there (or once the
+  // VPN is off); so do pages that failed because it had dropped.
+  function vpnChanged({ status }) {
+    queueState()
+    if (status !== 'on' && status !== 'off') return
+    vpn.ready().then(() => {
+      if (vpn.state().status !== status) return
+      for (const tab of tabs.values()) {
+        const contents = tab.view?.webContents
+        if (contents && /PROXY|SOCKS|TUNNEL/.test(tab.error) && !waiting.has(contents)) waiting.set(contents, tab.url)
+      }
+      const held = [...waiting]
+      waiting.clear()
+      for (const [contents, url] of held) if (!contents.isDestroyed()) contents.loadURL(url).catch(() => {})
+    }).catch(() => {})
   }
 
   // ── Session ─────────────────────────────────────────────────────────────
@@ -117,6 +157,9 @@ function createBrowser({
     // exists, before its first request.
     electron.app?.on?.('web-contents-created', (_, contents) => {
       if (contents.session !== browserSession) return
+      pages.add(contents)
+      contents.once('destroyed', () => { pages.delete(contents); waiting.delete(contents) })
+      limitWebRtc(contents)
       // A sign-in popup is created right after the open handler saw its URL.
       setIdentity(contents, popupUrl)
       popupUrl = ''
@@ -137,6 +180,7 @@ function createBrowser({
       },
     })
     if (adSettings.enabled) startAdblock()
+    vpn.start()
     return browserSession
   }
 
@@ -252,6 +296,10 @@ function createBrowser({
 
   function loadPage(contents, url) {
     setIdentity(contents, url)
+    const { enabled, status } = vpn.state()
+    // With the VPN wanted, a page waits for the tunnel.
+    if (enabled && status !== 'on') { waiting.set(contents, url); return }
+    waiting.delete(contents)
     contents.loadURL(url).catch(() => {})
   }
 
@@ -858,6 +906,7 @@ function createBrowser({
       adblock: { enabled: adSettings.enabled, ready: Boolean(adblock?.ready()) },
       canReopen: closed.length > 0,
       appBrowser: appBrowser()?.name || '',
+      vpn: vpn.state(),
       fullscreen: Boolean(fullscreenId) && !tabs.get(fullscreenId)?.window,
     }
   }
@@ -870,7 +919,7 @@ function createBrowser({
       const main = getMainWindow()
       if (main && !main.isDestroyed()) main.webContents.send('browser:state', state())
       for (const tab of tabs.values()) {
-        if (tab.window && !tab.window.isDestroyed()) tab.window.webContents.send('browserwin:state', { tab: tabState(tab), language, pinned: tab.window.isAlwaysOnTop(), maximized: tab.window.isMaximized() })
+        if (tab.window && !tab.window.isDestroyed()) tab.window.webContents.send('browserwin:state', { tab: tabState(tab), vpn: vpn.state(), language, pinned: tab.window.isAlwaysOnTop(), maximized: tab.window.isMaximized() })
       }
     })
   }
@@ -935,8 +984,16 @@ function createBrowser({
     queueState()
   }
 
+  function setVpn(enabled, token) {
+    ensureSession()
+    if (enabled === true) vpn.enable(typeof token === 'string' && token.length <= 10000 ? token : '')
+    else vpn.disable()
+    queueState()
+  }
+
   function shutdown() {
     saveNow()
+    vpn.shutdown()
     for (const tab of [...tabs.values()]) {
       if (tab.window && !tab.window.isDestroyed()) { tab.window.__prgClosingTab = true; tab.window.destroy() }
     }
@@ -988,6 +1045,7 @@ function createBrowser({
     handleFromMain('browser:setLanguage', (_, value) => setLanguage(value))
     handleFromMain('browser:setAdblock', (_, enabled) => setAdblock(enabled))
     handleFromMain('browser:setAdAllowed', (_, id, allowed) => { const tab = known(id); return tab ? setAdAllowed(tab, allowed === true) : false })
+    handleFromMain('browser:setVpn', (_, enabled, token) => { start(); setVpn(enabled, token) })
     handleFromMain('browser:clearSiteData', () => clearSiteData())
 
     const fromWindow = (channel, handler) => ipcMain.handle(channel, (event, ...args) => {
@@ -995,7 +1053,7 @@ function createBrowser({
       if (!tab) throw new Error(`${channel} is not available to this window`)
       return handler(tab, ...args)
     })
-    fromWindow('browserwin:getState', tab => ({ tab: tabState(tab), language, pinned: tab.window.isAlwaysOnTop(), maximized: tab.window.isMaximized() }))
+    fromWindow('browserwin:getState', tab => ({ tab: tabState(tab), vpn: vpn.state(), language, pinned: tab.window.isAlwaysOnTop(), maximized: tab.window.isMaximized() }))
     fromWindow('browserwin:navigate', (tab, text) => navigate(tab, text))
     fromWindow('browserwin:action', (tab, name) => {
       if (name === 'detach' || name === 'duplicate' && !tab.url) return false
@@ -1013,7 +1071,7 @@ function createBrowser({
   }
 
   return {
-    registerIpc, start, state, shutdown, onMainWindowHidden, onMainWindowShown, appCommand: command => { if (mainVisible) appCommand(tabs.get(activeId), command) },
+    registerIpc, start, state, shutdown, onResume: () => { if (browserSession) vpn.refresh() }, onMainWindowHidden, onMainWindowShown, appCommand: command => { if (mainVisible) appCommand(tabs.get(activeId), command) },
     // For tests.
     _internals: { tabs, order: () => order, activeId: () => activeId, openTab, closeTab, detach, attach, setViewport, handleShortcut, isOverDropZone, guardContents, setAdAllowed, adSettings: () => adSettings },
   }

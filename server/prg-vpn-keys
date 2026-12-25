@@ -1,0 +1,6 @@
+#!/bin/sh
+# sshd asks this for the keys of the user prgvpn. Each line is checked again
+# and may only forward connections.
+[ -r /var/lib/prglauncher/vpn-keys ] || exit 0
+grep -E '^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$' /var/lib/prglauncher/vpn-keys | sed 's/^/restrict,port-forwarding /'
+exit 0

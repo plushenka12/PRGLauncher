@@ -18,7 +18,7 @@ id prglauncher >/dev/null 2>&1 || sudo useradd --system --no-create-home --shell
 
 # Functions: only the server wrapper and the two handlers.
 sudo install -d -m 755 "$APP/server" "$APP/netlify/functions"
-sudo install -m 644 "$SRC/server/functions-server.cjs" "$APP/server/"
+sudo install -m 644 "$SRC/server/functions-server.cjs" "$SRC/server/vpn-key.js" "$APP/server/"
 sudo install -m 644 "$SRC/netlify/functions/rawg-search.js" "$SRC/netlify/functions/steam-library.js" "$APP/netlify/functions/"
 
 # Site: the guest page, swapped in whole.
@@ -42,6 +42,18 @@ sudo install -m 644 "$SRC/server/prglauncher-functions.service" /etc/systemd/sys
 sudo systemctl daemon-reload
 sudo systemctl enable --now prglauncher-functions >/dev/null
 sudo systemctl restart prglauncher-functions
+
+# Browser VPN: a user that can only forward connections, over the SSH that is
+# already here. The limits come before the user can log in, and a refused SSH
+# setting is taken back, so it can never lock the owner out.
+id prgvpn >/dev/null 2>&1 || sudo useradd --system --home-dir /nonexistent --no-create-home --shell /bin/sh prgvpn
+sudo install -m 755 "$SRC/server/prg-vpn-keys" "$SRC/server/prg-vpn-firewall" /usr/local/sbin/
+sudo install -m 644 "$SRC/server/prg-vpn-firewall.service" /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable prg-vpn-firewall >/dev/null 2>&1
+sudo systemctl restart prg-vpn-firewall
+sudo install -m 644 "$SRC/server/sshd-prgvpn.conf" /etc/ssh/sshd_config.d/70-prgvpn.conf
+if sudo sshd -t; then sudo systemctl reload ssh; else sudo rm /etc/ssh/sshd_config.d/70-prgvpn.conf; echo "SSH refused the VPN settings; they were removed"; exit 1; fi
 
 # nginx: install the HTTP site once; certbot then adds HTTPS to the same file.
 if [ ! -f /etc/nginx/sites-available/prglauncher ]; then

@@ -36,6 +36,13 @@ body.browser-mode #page-browser.active{display:flex;flex-direction:column;flex:1
 .browser-btn:disabled{opacity:.35;cursor:default}
 .browser-btn:focus-visible,.browser-bookmark:focus-visible,.browser-tile:focus-visible,.browser-newtab:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .browser-btn.star.active{color:var(--amber)}
+.browser-btn.vpn,.browser-vpn-mark{font:700 11.5px var(--fm);letter-spacing:.3px;white-space:nowrap}
+.browser-btn.vpn{padding:0 9px;color:var(--text3)}
+.browser-vpn-mark{color:var(--text3);padding:0 4px}
+.browser-btn.vpn.on,.browser-vpn-mark.on{color:var(--green)}
+.browser-btn.vpn.on{background:color-mix(in srgb,var(--green) 12%,transparent)}
+.browser-btn.vpn.connecting,.browser-vpn-mark.connecting{color:var(--amber)}
+.browser-btn.vpn.error,.browser-vpn-mark.error{color:var(--coral)}
 .browser-btn.shield{font-size:13px;font-weight:700;font-family:var(--fm);white-space:nowrap}
 .browser-btn.shield.active{color:var(--green)}
 .browser-btn.shield.off{opacity:.55}
@@ -65,6 +72,7 @@ body.browser-mode #page-browser.active{display:flex;flex-direction:column;flex:1
 
 .browser-status{display:flex;align-items:center;gap:12px;padding:7px 14px;background:color-mix(in srgb,var(--coral) 12%,var(--bg3));border-bottom:1px solid color-mix(in srgb,var(--coral) 30%,var(--border));color:var(--text);font-size:13px;flex:none}
 .browser-status[hidden]{display:none}
+.browser-status .btn[hidden]{display:none}
 
 .browser-viewport{position:relative;flex:1;min-height:0;background:var(--bg)}
 .browser-start{position:absolute;inset:0;overflow:auto;padding:3.2rem 2rem}

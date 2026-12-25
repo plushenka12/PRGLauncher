@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pages opened through the VPN reach the internet, not this server's own
+# services, its private network or the cloud metadata address. No mail either.
+set -e
+for tool in iptables ip6tables; do
+  $tool -N PRG_VPN 2>/dev/null || $tool -F PRG_VPN
+  $tool -C OUTPUT -m owner --uid-owner prgvpn -j PRG_VPN 2>/dev/null || $tool -I OUTPUT 1 -m owner --uid-owner prgvpn -j PRG_VPN
+  $tool -A PRG_VPN -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+done
+iptables -A PRG_VPN -d 127.0.0.53/32 -p udp --dport 53 -j RETURN
+iptables -A PRG_VPN -d 127.0.0.53/32 -p tcp --dport 53 -j RETURN
+for net in 0.0.0.0/8 127.0.0.0/8 10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16; do iptables -A PRG_VPN -d $net -j REJECT; done
+for net in ::1/128 fc00::/7 fe80::/10; do ip6tables -A PRG_VPN -d $net -j REJECT; done
+for tool in iptables ip6tables; do $tool -A PRG_VPN -p tcp -m multiport --dports 25,465,587 -j REJECT; done

@@ -1,5 +1,5 @@
-// Runs the launcher's two server-side integrations (netlify/functions) on the
-// owner's own server, behind nginx. The handlers are used unchanged: this file
+// Runs the launcher's two server-side integrations (netlify/functions) and the
+// VPN key registration on the owner's own server, behind nginx. The handlers are used unchanged: this file
 // only turns a Node HTTP request into the event they expect. It listens on
 // localhost; nginx terminates TLS and forwards /.netlify/functions/<name>.
 const http = require('node:http');
@@ -10,7 +10,10 @@ const NAMES = ['rawg-search', 'steam-library'];
 const MAX_BODY = 16 * 1024;
 
 function loadHandlers(dir = FUNCTIONS_DIR) {
-  return Object.fromEntries(NAMES.map(name => [name, require(path.join(dir, `${name}.js`)).handler]));
+  return {
+    ...Object.fromEntries(NAMES.map(name => [name, require(path.join(dir, `${name}.js`)).handler])),
+    'vpn-key': require('./vpn-key.js').handler,
+  };
 }
 
 function send(res, statusCode, body, headers = {}) {

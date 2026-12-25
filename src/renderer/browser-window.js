@@ -63,6 +63,10 @@
     if (!editing) $('bw-address').value = tab.url || '';
     $('bw-pin').setAttribute('aria-pressed', String(Boolean(state.pinned)));
     $('bw-pin').classList.toggle('active', Boolean(state.pinned));
+    const vpn = state.vpn || { status: 'off' }, mark = $('bw-vpn');
+    mark.hidden = !vpn.enabled;
+    mark.className = `browser-vpn-mark ${vpn.status}`;
+    mark.textContent = vpn.status === 'on' ? `VPN ${vpn.country}` : vpn.status === 'connecting' ? 'VPN…' : 'VPN !';
     $('bw-max').textContent = state.maximized ? '❐' : '□';
     $('bw-empty').hidden = Boolean(tab.url);
     const status = $('bw-status');

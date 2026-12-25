@@ -26,7 +26,7 @@ test('the Browser page lays out, hides for dialogs and keeps bookmarks', { skip:
             { id: 't1', url: 'https://poe.ninja/builds', title: 'poe.ninja builds', favicon: '', loading: false, canBack: true, canForward: false, audible: true, muted: false, zoom: 100, blocked: 12, adFiltered: true, adAllowed: false, find: null },
             { id: 't2', url: 'https://www.twitch.tv/', title: '<img src=x onerror=window.pwned=1>', favicon: '', loading: true, canBack: false, canForward: false, audible: false, muted: false, zoom: 125, blocked: 0, adFiltered: true, adAllowed: false, find: null },
           ],
-          activeId: 't1', separate: [{ id: 't9', title: 'Jellyfin', url: 'http://192.168.1.20:8096/' }], adblock: { enabled: true, ready: true }, canReopen: true, fullscreen: false,
+          activeId: 't1', separate: [{ id: 't9', title: 'Jellyfin', url: 'http://192.168.1.20:8096/' }], adblock: { enabled: true, ready: true }, vpn: { enabled: false, status: 'off', error: '', country: 'FR' }, canReopen: true, fullscreen: false,
         };
         const record = name => (...args) => { calls.push([name, ...args]); return Promise.resolve(true); };
         window.launcher = {
@@ -39,7 +39,7 @@ test('the Browser page lays out, hides for dialogs and keeps bookmarks', { skip:
           browserSetLanguage: record('language'), browserNewTab: record('newTab'), browserOpen: record('open'), browserNavigate: record('navigate'),
           browserActivate: record('activate'), browserMove: record('move'), browserAction: record('action'), browserDetach: record('detach'),
           browserFocusWindow: record('focusWindow'), browserFind: record('find'), browserStopFind: record('stopFind'), browserTabMenu: record('tabMenu'),
-          browserSetAdblock: record('setAdblock'), browserSetAdAllowed: record('setAdAllowed'), browserClearSiteData: record('clear'),
+          browserSetAdblock: record('setAdblock'), browserSetAdAllowed: record('setAdAllowed'), browserClearSiteData: record('clear'), browserSetVpn: record('setVpn'),
         };
       }, lang);
       await page.goto(pathToFileURL(path.join(__dirname, '..', 'src', 'renderer', 'index.html')).href);
@@ -67,6 +67,32 @@ test('the Browser page lays out, hides for dialogs and keeps bookmarks', { skip:
       assert.equal(await page.locator('.browser-separate-chip').count(), 1);
       assert.equal(await page.locator('#browser-address').inputValue(), 'https://poe.ninja/builds');
       assert.match(await page.locator('#browser-shield').textContent(), /12/);
+
+      // VPN: one click with the sign-in, clear states, and the reason pages wait.
+      const showVpn = vpn => page.evaluate(async value => { window.pushBrowserState({ ...await window.launcher.browserGetState(), vpn: { country: 'FR', error: '', ...value } }); }, vpn);
+      const vpnButton = page.locator('#browser-vpn');
+      assert.equal(await vpnButton.textContent(), 'VPN');
+      await page.evaluate(() => { currentUser.getIdToken = async () => 'demo.token'; });
+      await vpnButton.click();
+      await page.waitForFunction(() => window.browserCalls.some(([name, on, token]) => name === 'setVpn' && on === true && token === 'demo.token'));
+      await showVpn({ enabled: true, status: 'connecting' });
+      assert.match(await page.locator('#browser-status-text').textContent(), lang === 'en' ? /connecting.*address is not shown/ : /підключається.*не показати твою адресу/);
+      assert.equal(await page.locator('#browser-status-reload').isVisible(), false);
+      await showVpn({ enabled: true, status: 'on' });
+      assert.equal(await vpnButton.textContent(), 'VPN FR');
+      assert.equal(await vpnButton.getAttribute('aria-label'), lang === 'en' ? 'VPN: France' : 'VPN: Франція');
+      assert.equal(await page.locator('#browser-status').isVisible(), false);
+      assert.equal(await page.evaluate(() => { const bar = document.querySelector('.browser-toolbar'); return bar.scrollWidth <= bar.clientWidth; }), true, `${label}: the toolbar fits`);
+      await vpnButton.click();
+      await page.waitForFunction(() => window.browserCalls.at(-1)[0] === 'setVpn' && window.browserCalls.at(-1)[1] === false);
+      await showVpn({ enabled: true, status: 'error', error: 'login' });
+      assert.match(await page.locator('#browser-status-text').textContent(), /PRG Account/);
+      await page.evaluate(() => { window.nextChoice = 'off'; });
+      await vpnButton.click();
+      await page.waitForFunction(() => JSON.stringify(window.browserCalls.at(-1)) === '["setVpn",false]');
+      await page.evaluate(() => { window.nextChoice = null; });
+      await showVpn({ enabled: false, status: 'off' });
+      await page.waitForFunction(() => { const box = document.getElementById('browser-viewport').getBoundingClientRect(); return window.viewports.at(-1).rect?.y === box.top; });
 
       // The page area fills the rest of the window, at every scale.
       const layout = await page.evaluate(() => {

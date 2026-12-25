@@ -13,6 +13,9 @@
 | Сайт (`web-dashboard` без `_retired` і README) | `/var/www/prglauncher` |
 | Функції: `server/functions-server.cjs` і обидва обробники з `netlify/functions` | `/opt/prglauncher` |
 | systemd-сервіс `prglauncher-functions` під системним користувачем `prglauncher`, слухає `127.0.0.1:8787` | `/etc/systemd/system/prglauncher-functions.service` |
+| VPN браузера: користувач `prgvpn`, який уміє лише пересилати з'єднання через наявний SSH (порт `2222`) | `/etc/ssh/sshd_config.d/70-prgvpn.conf`, `/usr/local/sbin/prg-vpn-keys` |
+| Обмеження VPN: немає доступу до самого сервера, приватної мережі й пошти | `/usr/local/sbin/prg-vpn-firewall`, сервіс `prg-vpn-firewall` |
+| Публічні ключі ПК для VPN (до 8, старіші витісняються); додає функція `vpn-key` після входу власника | `/var/lib/prglauncher/vpn-keys` |
 | Ключі `RAWG_API_KEY`, `STEAM_WEB_API_KEY`, `FIREBASE_WEB_API_KEY`, доступ лише для root | `/etc/prglauncher/env` |
 | nginx-сайти старої й нової адреси (HTTPS додав certbot, сертифікати продовжуються самі) | `/etc/nginx/sites-available/prglauncher`, `prglauncher-public` |
 
@@ -35,6 +38,15 @@ bash scripts/deploy-oracle.sh
 ```bash
 ssh -t -i ~/.ssh/oracle-echopod.key -p 2222 ubuntu@145.241.163.181 bash prglauncher-deploy/server/set-keys.sh
 ```
+
+## Вимкнути VPN на сервері
+
+```bash
+sudo rm /etc/ssh/sshd_config.d/70-prgvpn.conf && sudo systemctl reload ssh
+sudo systemctl disable --now prg-vpn-firewall && sudo pkill -u prgvpn; sudo userdel prgvpn
+```
+
+Наступне розгортання (`deploy-oracle.sh`) поверне VPN.
 
 ## Перевірка
 

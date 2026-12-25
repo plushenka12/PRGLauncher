@@ -18,6 +18,9 @@ NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
 ProtectSystem=strict
+# The browser VPN's public keys.
+StateDirectory=prglauncher
+StateDirectoryMode=0755
 ProtectHome=true
 ProtectKernelTunables=true
 ProtectKernelModules=true

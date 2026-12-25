@@ -7,7 +7,16 @@
     ['Браузер', 'Browser'], ['Нова вкладка', 'New tab'], ['Нова вкладка (Ctrl+T)', 'New tab (Ctrl+T)'], ['Вкладки браузера', 'Browser tabs'],
     ['Назад', 'Back'], ['Вперед', 'Forward'], ['Оновити', 'Reload'], ['Зупинити', 'Stop'], ['Адреса або пошук', 'Address or search'],
     ['Додати в закладки (Ctrl+D)', 'Bookmark (Ctrl+D)'], ['Змінити закладку', 'Edit bookmark'], ['Картинка в картинці', 'Picture in picture'],
-    ['Меню браузера', 'Browser menu'], ['Блокування реклами', 'Ad blocking'], ['Пошук на сторінці', 'Find on page'],
+    ['Меню браузера', 'Browser menu'],
+    ['VPN вимкнено', 'VPN is off'], ['VPN: Франція', 'VPN: France'], ['VPN підключається…', 'VPN is connecting…'], ['VPN не працює', 'VPN is not working'],
+    ['Сайти, що відкриваються у вікні Chrome, ідуть без VPN.', 'Sites that open in a Chrome window do not use the VPN.'],
+    ['Сторінки не відкриваються, щоб не показати твою адресу.', 'Pages stay closed so your address is not shown.'],
+    ['Увійди в PRG Account і натисни VPN ще раз.', 'Sign in to PRG Account and press VPN again.'],
+    ['У Windows немає клієнта OpenSSH. Додай його в «Додаткові компоненти».', 'Windows has no OpenSSH client. Add it in Optional features.'],
+    ['Сервер не схожий на твій, тому з’єднання зупинено.', 'The server does not look like yours, so the connection was stopped.'],
+    ['Натисни VPN, щоб спробувати ще раз або вимкнути його.', 'Press VPN to try again or turn it off.'],
+    ['Спробувати ще раз', 'Try again'], ['Вимкнути VPN', 'Turn VPN off'],
+    ['Блокування реклами', 'Ad blocking'], ['Пошук на сторінці', 'Find on page'],
     ['Наступний збіг', 'Next match'], ['Попередній збіг', 'Previous match'], ['Закрити пошук', 'Close find'], ['Закладки', 'Bookmarks'],
     ['Тут з’являться закладки. Натисни ☆ в адресному рядку, щоб додати сторінку.', 'Bookmarks show up here. Press ☆ in the address bar to add a page.'],
     ['Закладки ігор', 'Game bookmarks'], ['Відкрити', 'Open'], ['Відкрити в новій вкладці', 'Open in new tab'], ['Змінити', 'Edit'], ['Видалити', 'Delete'],
@@ -39,7 +48,7 @@
     const page = $('page-browser');
     if (!page) return null;
     const tabsEl = $('browser-tabs'), viewport = $('browser-viewport'), address = $('browser-address');
-    let state = { tabs: [], activeId: null, separate: [], adblock: { enabled: true, ready: false }, canReopen: false, fullscreen: false };
+    let state = { tabs: [], activeId: null, separate: [], adblock: { enabled: true, ready: false }, vpn: { enabled: false, status: 'off', error: '', country: '' }, canReopen: false, fullscreen: false };
     let started = false, editing = false, drag = null, lastReport = '', reportQueued = false, wasActive = false;
     let list = [], unsubscribe = null, pushTimer = null, pushing = false, syncUid = null;
     let findOpen = false, editingBookmark = null;
@@ -202,12 +211,45 @@
             : `${t('Реклама блокується')}${tab?.blocked ? ` · ${t('Заблоковано')}: ${tab.blocked}` : ''}`;
       shield.setAttribute('aria-label', shield.title);
       $('browser-pip').disabled = !tab?.url;
+      const vpn = state.vpn || { status: 'off' }, button = $('browser-vpn');
+      for (const name of ['on', 'connecting', 'error']) button.classList.toggle(name, vpn.status === name);
+      button.textContent = vpn.status === 'on' ? `VPN ${vpn.country}` : vpn.status === 'connecting' ? 'VPN…' : vpn.status === 'error' ? 'VPN !' : 'VPN';
+      button.setAttribute('aria-pressed', String(Boolean(vpn.enabled)));
+      const title = t(vpn.status === 'on' ? 'VPN: Франція' : vpn.status === 'connecting' ? 'VPN підключається…' : vpn.status === 'error' ? 'VPN не працює' : 'VPN вимкнено');
+      button.title = vpn.status === 'on' ? `${title}\n${t('Сайти, що відкриваються у вікні Chrome, ідуть без VPN.')}` : title;
+      button.setAttribute('aria-label', title);
+    }
+
+    // Why there are no pages while the VPN is wanted but not there.
+    function vpnMessage() {
+      const vpn = state.vpn;
+      if (!vpn?.enabled || vpn.status === 'on') return '';
+      if (vpn.status === 'connecting') return `${t('VPN підключається…')} ${t('Сторінки не відкриваються, щоб не показати твою адресу.')}`;
+      return `${t('VPN не працює')}. ${t({
+        login: 'Увійди в PRG Account і натисни VPN ще раз.', 'no-ssh': 'У Windows немає клієнта OpenSSH. Додай його в «Додаткові компоненти».',
+        server: 'Сервер не схожий на твій, тому з’єднання зупинено.',
+      }[vpn.error] || 'Натисни VPN, щоб спробувати ще раз або вимкнути його.')}`;
+    }
+
+    // One click turns it on or off; after a failure it asks which.
+    async function vpnClick() {
+      const vpn = state.vpn;
+      if (vpn?.enabled) {
+        const choice = vpn.status === 'error' ? await api.browserChoose([{ id: 'retry', label: t('Спробувати ще раз') }, { id: 'off', label: t('Вимкнути VPN') }]) : 'off';
+        if (choice === 'off') return api.browserSetVpn(false);
+        if (choice !== 'retry') return;
+      }
+      // Only this PC's first connection needs the sign-in.
+      let token = '';
+      try { token = await getUser()?.getIdToken?.() || ''; } catch { /* offline: a known PC connects without it */ }
+      return api.browserSetVpn(true, token);
     }
 
     function renderStatus() {
       const tab = active(), status = $('browser-status');
-      const message = tab?.crashed ? t('Сторінка не відповідає.') : tab?.error ? `${t('Не вдалося відкрити сторінку:')} ${tab.error}` : '';
+      const message = vpnMessage() || (tab?.crashed ? t('Сторінка не відповідає.') : tab?.error ? `${t('Не вдалося відкрити сторінку:')} ${tab.error}` : '');
       status.hidden = !message;
+      $('browser-status-reload').hidden = Boolean(vpnMessage());
       $('browser-status-text').textContent = message;
     }
 
@@ -591,6 +633,7 @@
     $('browser-pip').onclick = () => { const tab = active(); if (tab) api.browserAction(tab.id, 'pip'); };
     $('browser-star').onclick = toggleBookmark;
     $('browser-shield').onclick = shieldMenu;
+    $('browser-vpn').onclick = vpnClick;
     $('browser-menu').onclick = mainMenu;
     $('browser-form').addEventListener('submit', event => {
       event.preventDefault();

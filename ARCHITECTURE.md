@@ -1,6 +1,6 @@
 # PRGLauncher architecture
 
-Code audit updated 23 December 2026. Windows release target: 1.4.0.
+Code audit updated 25 December 2026. Windows release target: 1.4.1.
 
 ## Product boundary
 
@@ -69,6 +69,7 @@ The 1.2.7 client can migrate the legacy snapshot (or interim `games-v1` document
 - Diagnostics export aggregate information rather than secrets or tokens.
 - Steam proxy requests require a valid Firebase ID token. The RAWG proxy requires the owner's token and server-side `RAWG_API_KEY` plus `FIREBASE_WEB_API_KEY` in Netlify.
 - Multi-launcher and console integrations outside the current Steam/Nintendo scope remain parked in the distant backlog.
+- The browser VPN (`src/main/browser-vpn.js`) runs Windows' `ssh.exe` as a SOCKS5 tunnel to the owner's server and points only the `persist:prg-browser` session at it, with no direct fallback. Each PC keeps its own private key in user data; the server's `vpn-key` function registers the public half after checking the owner's Firebase token, and the server user `prgvpn` can only forward connections. Sites opened in a Chrome window bypass it.
 - Built-in browser pages run in their own persistent session (`persist:prg-browser`), sandboxed, with no preload: a site never reaches `window.launcher` or any IPC channel. Main owns the tabs; the renderer only reports where the page area is and calls named `browser:*` channels through the launcher's sender guard. A tab's own window has its own preload whose `browserwin:*` channels answer only that window. Only http(s) pages load; other schemes are searched, external apps open after a confirmation, and sites get fullscreen and clipboard write only. Cookies and sign-ins stay on the PC; only bookmarks sync, as one merged document.
 
 ## Target module layout

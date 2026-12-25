@@ -113,6 +113,7 @@ contextBridge.exposeInMainWorld('launcher', {
   browserSetLanguage: (language) => ipcRenderer.invoke('browser:setLanguage', language),
   browserSetAdblock: (enabled) => ipcRenderer.invoke('browser:setAdblock', enabled),
   browserSetAdAllowed: (id, allowed) => ipcRenderer.invoke('browser:setAdAllowed', id, allowed),
+  browserSetVpn: (enabled, token) => ipcRenderer.invoke('browser:setVpn', enabled === true, String(token || '')),
   browserClearSiteData: () => ipcRenderer.invoke('browser:clearSiteData'),
   onBrowserState: (callback) => ipcRenderer.on('browser:state', (_, state) => callback(state)),
   onBrowserCommand: (callback) => ipcRenderer.on('browser:command', (_, command) => callback(command)),

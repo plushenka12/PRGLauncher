@@ -1,0 +1,12 @@
+[Unit]
+Description=Limits of the PRGLauncher browser VPN user
+After=netfilter-persistent.service network-pre.target
+Before=ssh.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/prg-vpn-firewall
+
+[Install]
+WantedBy=multi-user.target

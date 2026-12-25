@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: file: https://media.rawg.io https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com https://backloggd.com https://*.backloggd.com https://images.igdb.com https://*.cdn.nintendo.net; connect-src 'self' https://store.steampowered.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.googleapis.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: file: https:; connect-src 'self' https://store.steampowered.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.googleapis.com;">
 <title>PRGLauncher</title>
 <link href="./fonts/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
@@ -138,6 +138,7 @@
         <button class="browser-zoom" id="browser-zoom" type="button" aria-label="Масштаб 100%" title="Масштаб 100%" hidden>100%</button>
         <button class="browser-btn star" id="browser-star" type="button" aria-label="Додати в закладки (Ctrl+D)" title="Додати в закладки (Ctrl+D)" disabled>☆</button>
       </form>
+      <button class="browser-btn vpn" id="browser-vpn" type="button" aria-pressed="false" aria-label="VPN вимкнено" title="VPN вимкнено">VPN</button>
       <button class="browser-btn shield" id="browser-shield" type="button" aria-label="Блокування реклами" title="Блокування реклами">🛡</button>
       <button class="browser-btn" id="browser-pip" type="button" aria-label="Картинка в картинці" title="Картинка в картинці" disabled>⧉</button>
       <button class="browser-btn" id="browser-menu" type="button" aria-label="Меню браузера" title="Меню браузера">⋮</button>

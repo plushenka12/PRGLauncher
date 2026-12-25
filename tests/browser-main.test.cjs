@@ -126,7 +126,7 @@ function fakeElectron() {
   return { electron, created, handlers, browserSession, Win };
 }
 
-function setup({ savedTabs = null, engine = null } = {}) {
+function setup({ savedTabs = null, engine = null, vpnOptions = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prg-browser-'));
   // A fake installed Chrome, and a record of what was started.
   const chrome = path.join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe');
@@ -143,7 +143,7 @@ function setup({ savedTabs = null, engine = null } = {}) {
     chromeHtml: path.join(dir, 'browser-window.html'), chromePreload: path.join(dir, 'chrome-preload.js'), icon: 'icon.ico',
     attachNavigationGuard: () => {}, writeJsonAtomic: (file, value) => fs.writeFileSync(file, JSON.stringify(value)),
     loadEngine: async () => blocker, log: { warn() {} },
-    env: { ProgramFiles: dir }, spawn: (file, args, options) => { spawned.push({ file, args, options }); return { on() {}, unref() {} }; },
+    vpnOptions, env: { ProgramFiles: dir }, spawn: (file, args, options) => { spawned.push({ file, args, options }); return { on() {}, unref() {} }; },
   });
   browser.registerIpc((channel, handler) => { mainHandlers[channel] = handler; });
   const fromMain = { sender: main.webContents, senderFrame: main.webContents.mainFrame };
@@ -153,6 +153,41 @@ function setup({ savedTabs = null, engine = null } = {}) {
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const rect = { x: 0, y: 150, width: 1280, height: 650 };
+
+test('with the VPN saved as on, no page loads before the tunnel is up', async () => {
+  const tunnel = new EventEmitter();
+  Object.assign(tunnel, { stdin: new EventEmitter(), stdout: new EventEmitter(), stderr: new EventEmitter(), kill() {} });
+  let started = false;
+  const system = fs.mkdtempSync(path.join(os.tmpdir(), 'prg-ssh-'));
+  fs.mkdirSync(path.join(system, 'System32', 'OpenSSH'), { recursive: true });
+  fs.writeFileSync(path.join(system, 'System32', 'OpenSSH', 'ssh.exe'), '');
+  const vpnDir = path.join(system, 'vpn');
+  fs.mkdirSync(vpnDir);
+  fs.writeFileSync(path.join(vpnDir, 'state.json'), '{"enabled":true,"registered":true}');
+  fs.writeFileSync(path.join(vpnDir, 'id_ed25519'), 'demo');
+  fs.writeFileSync(path.join(vpnDir, 'id_ed25519.pub'), `ssh-ed25519 ${'A'.repeat(68)}`);
+  const { browser, created, call, browserSession } = setup({
+    savedTabs: { tabs: [{ url: 'https://poe.ninja/', title: 'poe' }], active: 0 },
+    vpnOptions: { dir: vpnDir, env: { SystemRoot: system }, findPort: async () => 5001, spawn: () => { started = true; return tunnel; } },
+  });
+  const proxies = [];
+  browserSession.setProxy = async config => { proxies.push(config); };
+  browserSession.closeAllConnections = async () => {};
+  await call('browser:getState');
+  await call('browser:activate', browser._internals.order()[0]);
+  for (let i = 0; i < 200 && !started; i++) await new Promise(resolve => setTimeout(resolve, 5));
+  assert.ok(started);
+  const { webContents } = created.views[0];
+  assert.deepEqual(webContents.loads, [], 'waiting');
+  assert.deepEqual(proxies, [{ mode: 'fixed_servers', proxyRules: 'socks5://127.0.0.1:5001' }], 'no direct fallback');
+  tunnel.stdout.emit('data', 'prg-vpn-ready\n');
+  await tick();
+  assert.deepEqual(webContents.loads, ['https://poe.ninja/']);
+  tunnel.emit('exit', 255);
+  await call('browser:open', { url: 'https://example.com/' });
+  assert.equal(webContents.loads.length, 1, 'a page opened during a dropout waits too');
+  browser.shutdown();
+});
 
 test('pages get their own session with no bridge, and only web pages load', async () => {
   const { created, call, browserSession } = setup();

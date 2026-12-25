@@ -12,7 +12,7 @@ async function withServer(handlers, run) {
 
 test('the server runs the unchanged Netlify handlers', () => {
   const handlers = loadHandlers();
-  assert.deepEqual(Object.keys(handlers), ['rawg-search', 'steam-library']);
+  assert.deepEqual(Object.keys(handlers), ['rawg-search', 'steam-library', 'vpn-key']);
   assert.deepEqual(NAMES, ['rawg-search', 'steam-library']);
   for (const handler of Object.values(handlers)) assert.equal(typeof handler, 'function');
 });

@@ -1750,6 +1750,16 @@ const browser = createBrowser({
   chromePreload: path.join(__dirname, '..', 'preload', 'browser-window.js'),
   icon: path.join(__dirname, '..', '..', 'assets', process.platform === 'darwin' ? 'icon.icns' : 'icon.ico'),
   attachNavigationGuard, writeJsonAtomic: (file, value) => writeJsonAtomic(file, value),
+  registerVpnKey: async (key, token) => {
+    try {
+      const response = await fetch(`${PRG_SITE_ORIGIN}/.netlify/functions/vpn-key`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ key }), signal: AbortSignal.timeout(16000), redirect: 'error',
+      })
+      if (response.status === 401 || response.status === 403) return 'login'
+      return response.ok ? 'ok' : 'failed'
+    } catch { return 'failed' }
+  },
 })
 browser.registerIpc(handleFromMain)
 
@@ -1906,6 +1916,7 @@ let suspendedAt = 0
 app.whenReady().then(() => {
   powerMonitor.on('suspend', () => { suspendedAt = suspendedAt || Date.now() })
   powerMonitor.on('resume', () => {
+    browser.onResume()
     if (!suspendedAt) return
     const span = { from: suspendedAt, to: Date.now() }
     suspendedAt = 0
