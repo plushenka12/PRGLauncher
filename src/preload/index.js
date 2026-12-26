@@ -65,6 +65,9 @@ contextBridge.exposeInMainWorld('launcher', {
   hideMiniBar:  () => ipcRenderer.invoke('mini:hide'),
   setMiniBarHidden: (hidden) => ipcRenderer.invoke('mini:setHidden', hidden),
   isMiniBarHidden: () => ipcRenderer.invoke('mini:isHidden'),
+  getStartupWindow: () => ipcRenderer.invoke('startup:get'),
+  setStartupWindow: (value) => ipcRenderer.invoke('startup:set', value),
+  previewStartupWindow: () => ipcRenderer.invoke('startup:preview'),
   onMiniBarHidden: (callback) => ipcRenderer.on('mini:hidden', (_, hidden) => callback(Boolean(hidden))),
 
   // Switch on the monitor's HDMI input: one button flips the monitor between

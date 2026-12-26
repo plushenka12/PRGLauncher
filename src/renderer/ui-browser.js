@@ -740,7 +740,7 @@
     new MutationObserver(() => { api?.browserSetLanguage?.(getLanguage()); renderBookmarks(); renderTabs(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     new ResizeObserver(() => { if (pageActive()) queueReport(); }).observe(viewport);
     window.addEventListener('resize', () => { if (pageActive()) queueReport(); });
-    document.addEventListener('visibilitychange', () => { if (pageActive()) report(document.hidden ? 'leave' : ''); });
+    document.addEventListener('visibilitychange', () => { if (pageActive()) report(document.hidden ? 'hidden' : ''); });
     loadLocal();
     pageChanged();
 

@@ -272,6 +272,30 @@ test('leaving the page sends a playing video to picture-in-picture first', async
   assert.deepEqual(order, ['visible:false']);
 });
 
+test('a full-screen video stays full screen instead of going picture-in-picture', async () => {
+  const { created, call, main } = setup();
+  await call('browser:getState');
+  await call('browser:open', { url: 'https://www.youtube.com/watch?v=1', newTab: true });
+  await call('browser:setViewport', { rect });
+  const view = created.views.at(-1);
+  view.webContents.pipResult = 'ok';
+  const pipCalls = () => view.webContents.scripts.filter(entry => entry.code.includes('requestPictureInPicture')).length;
+  view.webContents.emit('enter-html-full-screen');
+  assert.equal(main.fullscreen, true);
+  // The video covers the launcher's page, so Chromium reports it as hidden.
+  await call('browser:setViewport', { rect: null, reason: 'hidden' });
+  assert.equal(pipCalls(), 0);
+  assert.equal(view.visible, true);
+  assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1280, height: 800 });
+  view.webContents.emit('leave-html-full-screen');
+  assert.equal(main.fullscreen, false);
+  assert.deepEqual(view.bounds, { x: 0, y: 150, width: 1280, height: 650 }, 'back in its place');
+  // Out of full screen, a hidden launcher still sends the video to PiP.
+  await call('browser:setViewport', { rect: null, reason: 'hidden' });
+  assert.equal(pipCalls(), 1);
+  assert.equal(view.visible, false);
+});
+
 test('a tab moves to its own window and back without reloading', async () => {
   const { created, call, main, handlers, electron } = setup();
   await call('browser:getState');

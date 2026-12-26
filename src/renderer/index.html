@@ -217,6 +217,10 @@
     <div class="settings-data-row"><div><div class="settings-data-title" id="profile-email-label">PRG Account не підключено</div><div class="nintendo-manual-help" id="profile-link">Увійди, щоб створити персональне посилання</div></div><div class="settings-data-actions"><button class="btn btn-ghost btn-sm" id="profile-qr-btn" type="button">QR-код</button><button class="btn btn-ghost btn-sm" id="copy-profile-link-btn">Копіювати сайт</button><button class="btn btn-danger btn-sm" id="sign-out-btn">Вийти</button></div></div>
       <div class="settings-data-row"><div><div class="settings-data-title">Публічний PRG Recap</div><div class="nintendo-manual-help">Дозволяє сайту показувати агреговану статистику за твоїм персональним посиланням.</div></div><label class="settings-switch"><input type="checkbox" id="public-recap-toggle" checked><span>Показувати</span></label></div>
       <div class="settings-data-row"><div><div class="settings-data-title">Публічна бібліотека</div><div class="nintendo-manual-help">Окремий дозвіл для гостьового сайту: назви, обкладинки, статуси, платформи, оцінки, загальний час і кількість сесій. Приватні нотатки та шляхи запуску не передаються. Потрібен увімкнений публічний Recap.</div></div><label class="settings-switch"><input type="checkbox" id="public-library-toggle"><span>Показувати</span></label></div>
+      <div id="startup-settings">
+      <div class="settings-section-title">Запуск разом із Windows</div>
+      <div class="settings-data-row"><div><div class="settings-data-title">Де показувати лаунчер</div><div class="nintendo-manual-help">На якому моніторі відкривати вікно, коли лаунчер стартує разом із Windows. Якщо монітор ще не увімкнувся, вікно почекає на основному й перейде на нього саме.</div></div><div class="settings-data-actions"><select id="startup-display" class="filter-select" aria-label="Де показувати лаунчер"></select><button class="btn btn-ghost btn-sm" id="startup-preview" type="button">Показати там зараз</button></div></div>
+      </div>
       <div class="settings-section-title">Міні-таб</div>
       <div class="settings-data-row"><div><div class="settings-data-title">Показувати міні-таб</div><div class="nintendo-manual-help">Невелике вікно поверх інших: таймер, встановлені ігри й кнопка Switch. Сховати його можна й кнопкою «—» у ньому самому, а повернути — тут або в меню трею.</div></div><label class="settings-switch"><input type="checkbox" id="mini-tab-toggle" checked><span>Показувати</span></label></div>
       <div class="settings-section-title">Програми Steam, які не пропонувати</div>
@@ -381,7 +385,7 @@
 </div>
 
 <div class="modal-overlay hidden" id="steam-discovered-modal">
-  <div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="steam-discovered-modal-title">
+  <div class="modal" style="max-width:580px" role="dialog" aria-modal="true" aria-labelledby="steam-discovered-modal-title">
     <div id="steam-discovered-modal-title" class="modal-title">Нова гра у Steam</div>
     <p style="font-size:13px;color:var(--text2);line-height:1.55">PRGLauncher помітив, що ти запустив гру, якої ще немає у бібліотеці.</p>
     <div class="steam-discovered-preview"><img class="steam-discovered-cover" id="steam-discovered-cover" alt=""><div class="steam-discovered-info"><div class="steam-setup-game" id="steam-discovered-title">—</div><div class="steam-discovered-time" id="steam-discovered-time">Попередній час: перевіряємо Steam…</div></div></div>

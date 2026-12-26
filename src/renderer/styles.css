@@ -182,7 +182,7 @@ main:has(> #page-library.active),main:has(> #page-stats.active){max-width:none}
 .form-select{appearance:none;cursor:pointer}
 .form-textarea{resize:vertical;min-height:70px}
 .form-select option{background:var(--bg3)}
-.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem}
+.modal-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:1.5rem}
 
 /* TIME EDITOR */
 .time-editor-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}

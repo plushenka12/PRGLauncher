@@ -23,6 +23,7 @@ const { allowPermission } = require('./permissions')
 const { createN3dsReceiver, newCode: newN3dsCode, DEFAULT_PORT: N3DS_PORT } = require('./n3ds-receiver')
 const { parseUpload: parseN3dsUpload } = require('./n3ds-history')
 const { createFullscreenWatch } = require('./fullscreen-watch')
+const { createStartupWindow } = require('./startup-window')
 const { createMonitorInput, powershellRunner, persistentRunner, sanitizeConfig: sanitizeMonitorConfig, inputName, pcInputFor } = require('./monitor-input')
 const { pickAccent } = require('../renderer/accent-color')
 const { fileURLToPath, pathToFileURL } = require('url')
@@ -1768,6 +1769,14 @@ ipcMain.on('mini:pause', (event) => {
   mainWindow?.webContents.send('mini:pause')
 })
 
+// ── WINDOW AT SIGN-IN ─────────────────────────────────────────────────────
+// Windows starts the launcher with --hidden; the user picks the monitor its
+// window then opens on, or "tray only".
+const startupWindow = createStartupWindow({ fs, file: () => path.join(app.getPath('userData'), 'startup-window.json'), screen, writeJson: writeJsonAtomic, getWindow: () => mainWindow })
+handleFromMain('startup:get', () => startupWindow.getState())
+handleFromMain('startup:set', (_, value) => startupWindow.set(String(value)))
+handleFromMain('startup:preview', () => startupWindow.preview())
+
 // ── WINDOW ─────────────────────────────────────────────────────────────────
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -1795,7 +1804,8 @@ function createWindow() {
   mainWindow.loadFile(mainWindowFile)
 
   mainWindow.once('ready-to-show', () => {
-    if (!launchedAtLogin) mainWindow.show()
+    if (launchedAtLogin) startupWindow.showAtLogin()
+    else mainWindow.show()
   })
 
   mainWindow.on('close', (e) => {

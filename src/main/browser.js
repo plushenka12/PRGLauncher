@@ -477,12 +477,16 @@ function createBrowser({
   }
 
   // rect: where the page area is (or null: the page is hidden). reason
-  // "leave" means the user went elsewhere; a playing video then goes PiP.
+  // "leave" means the user went to another page, "hidden" that the launcher's
+  // own page stopped being visible; a playing video then goes PiP.
   async function setViewport({ rect = null, zone = null, reason = '' } = {}) {
     dropZone = zone && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(Number(zone[key]))) ? zone : dropZone
     const wasVisible = mainVisible && Boolean(mainRect)
     const tab = tabs.get(activeId)
-    const leaving = wasVisible && !rect && reason === 'leave' && tab && !tab.window
+    // A full-screen video covers the launcher's page, which Chromium then
+    // reports as hidden. Nobody left: minimizing has its own window event.
+    if (!rect && reason === 'hidden' && tab && !tab.window && fullscreenId === tab.id) return
+    const leaving = wasVisible && !rect && (reason === 'leave' || reason === 'hidden') && tab && !tab.window
     const token = ++viewportToken
     if (leaving) await withTimeout(pictureInPicture(tab, true), 700)
     if (token !== viewportToken) return
